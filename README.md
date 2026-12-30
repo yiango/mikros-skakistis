@@ -9,8 +9,8 @@ Mobile-first Greek-audio chess coaching PWA designed to take a 7-year-old from b
 - **Family Sync:** Firebase Auth (Google Sign-In) + Firestore Enterprise (`mikros-skakistis-db`)
 
 ## Deployment Architecture
-- **Frontend Static PWA (Cloudflare Pages):** `https://chess.learnkidsclub.com` — serves the static `dist/` output (includes `_redirects` for SPA routing) and calls the Cloud Run TTS endpoint directly via CORS.
-- **API Backend (Google Cloud Run, `us-east1`):** `https://mikros-skakistis-529727115032.us-east1.run.app` — serves `/api/tts` and `/api/health` with explicit CORS for `https://chess.learnkidsclub.com`.
+- **Frontend & Same-Origin Proxy (Firebase Hosting):** `https://nice-pen-437313-g9.web.app` (custom domain: `https://chess.learnkidsclub.com`) — serves static `dist/` PWA assets and rewrites `/api/**` same-origin to Cloud Run (`mikros-skakistis`, `us-east1`).
+- **API Backend (Google Cloud Run, `us-east1`):** `https://mikros-skakistis-529727115032.us-east1.run.app` — serves `/api/tts` (triple-layer per-phrase Gemini TTS cache) and `/api/health`.
 
 ## Local Development & Build
 ```bash

@@ -21,18 +21,10 @@ export interface SpeakOptions {
   style?: 'warm_coach' | 'excited_praise' | 'calm_empathy';
 }
 
-const DEFAULT_CLOUD_RUN_ORIGIN = 'https://mikros-skakistis-529727115032.us-east1.run.app';
-
 export function resolveTtsEndpoint(): string {
   const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
   if (configured) return `${configured}/api/tts`;
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app')) {
-      return '/api/tts';
-    }
-  }
-  return `${DEFAULT_CLOUD_RUN_ORIGIN}/api/tts`;
+  return '/api/tts';
 }
 
 class GreekAudioEngine {
