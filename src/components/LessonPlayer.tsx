@@ -434,7 +434,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
           {whyText && (
             <div className="flex items-start justify-between gap-2 bg-white/80 rounded-xl p-2.5 border border-amber-200">
               <p className="text-xs font-bold text-slate-800 leading-relaxed">
-                <span className="font-black text-[#1b4332]">🤔 Γιατί; </span>
+                <span className="font-black text-[#1b4332]">
+                  {whyText.startsWith('Γιατί') ? '🤔 ' : '🤔 Γιατί; '}
+                </span>
                 {whyText}
               </p>
               <button

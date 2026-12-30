@@ -184,9 +184,9 @@ export const PuzzleGym: React.FC = () => {
     : `👆 Σειρά σου: Πάτα ένα ${sideWord} κομμάτι και βρες την καλύτερη κίνηση!`;
 
   return (
-    <div className="px-3 pt-2 pb-24 max-w-[460px] mx-auto flex flex-col gap-2.5">
+    <div className="px-3 pt-1.5 pb-24 max-w-[460px] mx-auto flex flex-col gap-2">
       {/* Horizontal theme selector (Guided Themes first -> Mixed Detective when ready!) */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
         {(Object.keys(PUZZLE_THEME_LABELS) as PuzzleTheme[]).map((theme) => (
           <button
             key={theme}
@@ -195,7 +195,7 @@ export const PuzzleGym: React.FC = () => {
               setSelectedTheme(theme);
               setIdx(0);
             }}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition active:scale-95 ${
+            className={`shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition active:scale-95 ${
               selectedTheme === theme
                 ? 'bg-[#1b4332] text-amber-300 border-[#1b4332] shadow-2xs'
                 : 'bg-white text-stone-700 border-stone-200'
@@ -210,7 +210,7 @@ export const PuzzleGym: React.FC = () => {
             setSelectedTheme('mixed');
             setIdx(0);
           }}
-          className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border flex items-center gap-1 transition active:scale-95 ${
+          className={`shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border flex items-center gap-1 transition active:scale-95 ${
             selectedTheme === 'mixed'
               ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
               : 'bg-white text-stone-700 border-stone-200'
@@ -263,7 +263,9 @@ export const PuzzleGym: React.FC = () => {
           )}
           <div className="flex items-start justify-between gap-2 bg-white/85 rounded-xl p-2.5 border border-amber-200">
             <p className="text-xs font-bold text-slate-800 leading-relaxed">
-              <span className="font-black text-[#1b4332]">🤔 Γιατί; </span>
+              <span className="font-black text-[#1b4332]">
+                {themeWhyEl.startsWith('Γιατί') ? '🤔 ' : '🤔 Γιατί; '}
+              </span>
               {themeWhyEl}
             </p>
             <button

@@ -211,11 +211,15 @@ export const App: React.FC = () => {
                 }}
                 className="w-full py-3.5 px-4 rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-[#1b4332] font-black text-sm flex items-center justify-between gap-2 shadow-sm active:scale-[0.98]"
               >
-                <span className="flex items-center gap-2 text-left min-w-0">
-                  <span className="text-xl shrink-0">{nextRecommendedLesson.icon}</span>
-                  <span className="truncate">
-                    {completedCount === 0 ? 'Ξεκίνα Εδώ: ' : 'Συνέχισε: '}
-                    {nextRecommendedLesson.titleEl}
+                <span className="flex items-center gap-2.5 text-left min-w-0">
+                  <span className="text-2xl shrink-0">{nextRecommendedLesson.icon}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-black uppercase tracking-wide text-emerald-950/75">
+                      {completedCount === 0 ? 'Ξεκίνα Εδώ' : 'Συνέχισε το Ταξίδι'}
+                    </span>
+                    <span className="block text-sm font-black leading-tight text-[#1b4332]">
+                      {nextRecommendedLesson.titleEl}
+                    </span>
                   </span>
                 </span>
                 <span className="shrink-0 bg-[#1b4332] text-amber-300 rounded-xl px-2.5 py-1 text-xs font-black">
