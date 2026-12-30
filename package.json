@@ -1,0 +1,42 @@
+{
+  "name": "mikros-skakistis",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "start": "node server.js",
+    "test": "vitest run",
+    "lint:rules": "npx eslint firestore.rules"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "0.0.2",
+    "@lichess-org/chessground": "^9.2.1",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.12",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "chessops": "^0.14.0",
+    "dexie": "^4.0.11",
+    "eslint": "^9.0.0",
+    "firebase": "^11.6.0",
+    "lucide-react": "^0.487.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.5",
+    "vite-plugin-pwa": "^0.21.2",
+    "vitest": "^3.1.1",
+    "zustand": "^5.0.3"
+  }
+}

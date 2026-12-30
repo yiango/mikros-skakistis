@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "FamilyProfile": {
+      "title": "Family Chess Learner Profile",
+      "description": "Synced child learner profile, training preferences, session energy, and material-odds ladder tier.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the family account owner",
+          "maxLength": 128
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Child display nickname (no PII)",
+          "maxLength": 40
+        },
+        "currentPhase": {
+          "type": "integer",
+          "description": "Active curriculum phase (1-5)"
+        },
+        "oddsLadderTier": {
+          "type": "string",
+          "description": "Current Material-Odds Ladder tier against adaptive opponent",
+          "pattern": "^(minus_QR|minus_Q|minus_R|minus_minor|even)$"
+        },
+        "oddsWinsAtTier": {
+          "type": "integer",
+          "description": "Legitimate earned wins at the current material-odds tier"
+        },
+        "bilingualEcho": {
+          "type": "boolean",
+          "description": "Whether Greek audio echoes English chess terminology"
+        },
+        "blunderCheckGate": {
+          "type": "boolean",
+          "description": "Whether the Sit-on-Your-Hands pre-move Blunder Check gate is enabled"
+        },
+        "coordinateVoiceMode": {
+          "type": "string",
+          "description": "Spoken coordinate convention: English letter + Greek number (en_letter) or Greek phonetic letter + Greek number (el_letter)",
+          "pattern": "^(en_letter|el_letter)$"
+        },
+        "speechRate": {
+          "type": "number",
+          "description": "Coach audio playback speed (0.9 or 1.0)"
+        },
+        "dailySessionCapMins": {
+          "type": "integer",
+          "description": "Soft session energy cap in minutes (15 or 20)"
+        },
+        "timeControl": {
+          "type": "string",
+          "description": "Play time control (untimed default, or slow increment rapid only)",
+          "pattern": "^(untimed|15\\+10|10\\+5)$"
+        },
+        "inputMode": {
+          "type": "string",
+          "description": "Board input ergonomics mode",
+          "pattern": "^(tap|tap_and_drag)$"
+        },
+        "sessionDateKey": {
+          "type": "string",
+          "description": "YYYY-MM-DD key for daily session timer",
+          "maxLength": 16
+        },
+        "sessionSecondsToday": {
+          "type": "integer",
+          "description": "Elapsed training seconds today"
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Last update timestamp (epoch ms)"
+        }
+      },
+      "required": [
+        "ownerId",
+        "nickname",
+        "currentPhase",
+        "oddsLadderTier",
+        "coordinateVoiceMode",
+        "updatedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "Curriculum Lesson Mastery",
+      "description": "Tracks mastery progress for each interactive lesson, special rule lab, and mini-game.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the family account owner",
+          "maxLength": 128
+        },
+        "lessonId": {
+          "type": "string",
+          "description": "Stable curriculum module identifier",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Completion state",
+          "pattern": "^(available|practiced|mastered)$"
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Stars earned (0-3)"
+        },
+        "completedSteps": {
+          "type": "integer",
+          "description": "Number of completed interactive steps"
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Optional best score (e.g., Coordinate Race or Four Corners Knight jumps)"
+        },
+        "lastPlayedAt": {
+          "type": "integer",
+          "description": "Last activity timestamp (epoch ms)"
+        }
+      },
+      "required": [
+        "ownerId",
+        "lessonId",
+        "status",
+        "stars",
+        "lastPlayedAt"
+      ]
+    },
+    "PuzzleStat": {
+      "title": "Tactical Puzzle Spaced Repetition Record",
+      "description": "SM-2 spaced repetition state for each solved tactical puzzle.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the family account owner",
+          "maxLength": 128
+        },
+        "puzzleId": {
+          "type": "string",
+          "description": "Stable puzzle ID",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "theme": {
+          "type": "string",
+          "description": "Primary tactical motif tag",
+          "maxLength": 40
+        },
+        "phase": {
+          "type": "integer",
+          "description": "Curriculum phase (1-5)"
+        },
+        "easeFactor": {
+          "type": "number",
+          "description": "SM-2 ease factor"
+        },
+        "intervalDays": {
+          "type": "integer",
+          "description": "Days until next review"
+        },
+        "repetitions": {
+          "type": "integer",
+          "description": "Consecutive correct solves"
+        },
+        "nextReviewAt": {
+          "type": "integer",
+          "description": "Epoch ms of next scheduled review"
+        },
+        "solvedWithoutHint": {
+          "type": "boolean",
+          "description": "Whether solved cleanly on last attempt"
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Epoch ms of last attempt"
+        }
+      },
+      "required": [
+        "ownerId",
+        "puzzleId",
+        "theme",
+        "phase",
+        "easeFactor",
+        "intervalDays",
+        "repetitions",
+        "nextReviewAt",
+        "solvedWithoutHint",
+        "updatedAt"
+      ]
+    },
+    "SavedGame": {
+      "title": "Saved Chess Game & Detective Journal",
+      "description": "Completed practice game with PGN, human-first Chess Detective critical moments, cool-down timer, and one-sentence Chess Journal takeaway.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the family account owner",
+          "maxLength": 128
+        },
+        "playedAt": {
+          "type": "integer",
+          "description": "Epoch ms when the game finished"
+        },
+        "pgn": {
+          "type": "string",
+          "description": "Standard PGN move list",
+          "maxLength": 12000
+        },
+        "opponent": {
+          "type": "string",
+          "description": "Opponent mode",
+          "pattern": "^(adaptive_bot|terrible_opening|pass_and_play|endgame_bot)$"
+        },
+        "oddsTier": {
+          "type": "string",
+          "description": "Material odds tier played",
+          "pattern": "^(minus_QR|minus_Q|minus_R|minus_minor|even)$"
+        },
+        "result": {
+          "type": "string",
+          "description": "Game outcome from child perspective",
+          "pattern": "^(win|loss|draw)$"
+        },
+        "cooldownUntil": {
+          "type": "integer",
+          "description": "Epoch ms marking the 10-minute empathy cool-down after a loss"
+        },
+        "proudMovePly": {
+          "type": "integer",
+          "description": "Ply index of the child's proudest move"
+        },
+        "journalTakeawayEl": {
+          "type": "string",
+          "description": "One-sentence Chess Journal lesson",
+          "maxLength": 300
+        },
+        "mistakeTags": {
+          "type": "array",
+          "description": "Up to 2 major mistake motifs for the 4-game recurring mistake radar"
+        },
+        "criticalMoments": {
+          "type": "array",
+          "description": "Up to 2 major tactical swings identified for Chess Detective review"
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Whether the Chess Detective review has been completed"
+        }
+      },
+      "required": [
+        "ownerId",
+        "playedAt",
+        "pgn",
+        "opponent",
+        "oddsTier",
+        "result",
+        "reviewed"
+      ]
+    },
+    "TtsAudioCache": {
+      "title": "Server-Owned Greek TTS Phrase Cache",
+      "description": "Persistent cross-instance audio cache written exclusively by server.js via Firebase Admin SDK so replayed Greek coaching lines never re-bill Gemini TTS.",
+      "type": "object",
+      "properties": {
+        "cacheKey": {
+          "type": "string",
+          "description": "SHA-256 hex digest of voice, style, and normalized Greek text",
+          "maxLength": 64
+        },
+        "style": {
+          "type": "string",
+          "description": "Coaching tone style",
+          "maxLength": 32
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Audio MIME type (audio/wav)",
+          "maxLength": 64
+        },
+        "phraseLength": {
+          "type": "integer",
+          "description": "Character count of phrase"
+        },
+        "byteLength": {
+          "type": "integer",
+          "description": "Size of cached WAV audio in bytes"
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Creation epoch ms"
+        }
+      },
+      "required": [
+        "cacheKey",
+        "style",
+        "mimeType",
+        "byteLength",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/familyProfiles/{profileId}": {
+      "schema": "FamilyProfile",
+      "description": "Per-family learner profile and coaching preferences synced across phones"
+    },
+    "/lessonProgress/{docId}": {
+      "schema": "LessonProgress",
+      "description": "Per-lesson mastery records owned by the family account"
+    },
+    "/puzzleStats/{docId}": {
+      "schema": "PuzzleStat",
+      "description": "SM-2 spaced repetition records for solved puzzles owned by the family account"
+    },
+    "/games/{gameId}": {
+      "schema": "SavedGame",
+      "description": "Completed games, Chess Detective critical moments, and Chess Journal takeaways owned by the family account"
+    },
+    "/ttsAudioCache/{cacheKey}": {
+      "schema": "TtsAudioCache",
+      "description": "Server-only persistent Greek TTS phrase cache (client read/write denied; accessed exclusively by server.js via Admin SDK)"
+    }
+  }
+}

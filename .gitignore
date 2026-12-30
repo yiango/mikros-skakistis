@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.DS_Store
+coverage/
+*.tsbuildinfo
+bun.lock
+# Ignore VM home directory dotfiles if initialized at workspace root
+.bashrc
+.bash_logout
+.profile
+.android/
+.gradle/
+.gemini/
+.config/
+.cache/
+.local/
+.npm/
+.bun/

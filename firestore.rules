@@ -1,0 +1,323 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection familyProfiles (ID: {uid}):
+//     ownerId: string (required, immutable, <= 128), nickname: string (required, 1..40),
+//     currentPhase: int (required, 1..5), oddsLadderTier: string enum (required),
+//     oddsWinsAtTier: int (optional, 0..1000), bilingualEcho: bool (optional),
+//     blunderCheckGate: bool (optional), coordinateVoiceMode: string enum (required),
+//     speechRate: number (optional, 0.5..1.5), dailySessionCapMins: int (optional, 5..60),
+//     timeControl: string enum (optional), inputMode: string enum (optional),
+//     sessionDateKey: string (optional, <= 16), sessionSecondsToday: int (optional, 0..86400),
+//     updatedAt: int (required, > 0).
+// - Collection lessonProgress (ID: {uid}_{lessonId}):
+//     ownerId: string (required, immutable, <= 128), lessonId: string (required, immutable, 1..64),
+//     status: string enum (required), stars: int (required, 0..3),
+//     completedSteps: int (optional, 0..100), bestScore: int (optional, 0..10000),
+//     lastPlayedAt: int (required, > 0).
+// - Collection puzzleStats (ID: {uid}_{puzzleId}):
+//     ownerId: string (required, immutable, <= 128), puzzleId: string (required, immutable, 1..64),
+//     theme: string (required, 1..40), phase: int (required, 1..5),
+//     easeFactor: number (required, 1.0..5.0), intervalDays: int (required, 0..3650),
+//     repetitions: int (required, 0..10000), nextReviewAt: int (required, > 0),
+//     solvedWithoutHint: bool (required), updatedAt: int (required, > 0).
+// - Collection games (ID: {uid}_{playedAt}):
+//     ownerId: string (required, immutable, <= 128), playedAt: int (required, immutable, > 0),
+//     pgn: string (required, immutable, <= 12000), opponent: string enum (required, immutable),
+//     oddsTier: string enum (required, immutable), result: string enum (required, immutable),
+//     cooldownUntil: int (optional, immutable, >= 0), proudMovePly: int (optional, immutable, 0..1000),
+//     journalTakeawayEl: string (optional, <= 300), mistakeTags: list<string<=40> (optional, immutable, <= 5),
+//     criticalMoments: list<CriticalMoment> (optional, <= 3), reviewed: bool (required).
+// - Collection ttsAudioCache (ID: {sha256}):
+//     Server-owned persistent Greek TTS audio cache (Admin SDK only; all client access denied).
+//
+// Access Matrix:
+// - familyProfiles/{profileId}: get/delete -> owner (profileId == auth.uid); list -> owner (resource.data.ownerId == auth.uid);
+//     create -> owner (profileId == auth.uid && ownerId == auth.uid); update -> owner (ownerId immutable).
+// - lessonProgress/{docId}: get/list/delete -> owner; create -> owner with docId == uid + '_' + lessonId;
+//     update -> owner (ownerId, lessonId immutable).
+// - puzzleStats/{docId}: get/list/delete -> owner; create -> owner with docId == uid + '_' + puzzleId;
+//     update -> owner (ownerId, puzzleId immutable).
+// - games/{gameId}: get/list/delete -> owner; create -> owner with gameId == uid + '_' + string(playedAt);
+//     update -> owner (ownerId, playedAt, pgn, opponent, oddsTier, result, cooldownUntil, proudMovePly, mistakeTags immutable).
+// - ttsAudioCache/{cacheKey}: client read/write explicitly denied (server-only via Firebase Admin SDK).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidEpochMs(val) {
+      return val is int && val > 0 && val <= 4102444800000;
+    }
+
+    function isValidTagAt(tags, idx) {
+      return tags.size() <= idx || isNonEmptyString(tags[idx], 40);
+    }
+
+    function isValidMistakeTags(tags) {
+      return tags is list
+        && tags.size() <= 5
+        && isValidTagAt(tags, 0)
+        && isValidTagAt(tags, 1)
+        && isValidTagAt(tags, 2)
+        && isValidTagAt(tags, 3)
+        && isValidTagAt(tags, 4);
+    }
+
+    function isValidCriticalMoment(m) {
+      return m is map
+        && m.keys().hasAll(['ply', 'fenBefore', 'playedUci', 'motifTag', 'questionEl', 'hintEl', 'resolved'])
+        && m.keys().hasOnly(['ply', 'fenBefore', 'playedUci', 'motifTag', 'questionEl', 'hintEl', 'resolved'])
+        && m.ply is int && m.ply >= 0 && m.ply <= 1000
+        && isNonEmptyString(m.fenBefore, 128)
+        && isNonEmptyString(m.playedUci, 8)
+        && isNonEmptyString(m.motifTag, 40)
+        && isNonEmptyString(m.questionEl, 300)
+        && isNonEmptyString(m.hintEl, 300)
+        && m.resolved is bool;
+    }
+
+    function isValidMomentAt(moments, idx) {
+      return moments.size() <= idx || isValidCriticalMoment(moments[idx]);
+    }
+
+    function isValidCriticalMoments(moments) {
+      return moments is list
+        && moments.size() <= 3
+        && isValidMomentAt(moments, 0)
+        && isValidMomentAt(moments, 1)
+        && isValidMomentAt(moments, 2);
+    }
+
+    function isValidFamilyProfile(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'nickname',
+          'currentPhase',
+          'oddsLadderTier',
+          'coordinateVoiceMode',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'nickname',
+          'currentPhase',
+          'oddsLadderTier',
+          'oddsWinsAtTier',
+          'bilingualEcho',
+          'blunderCheckGate',
+          'coordinateVoiceMode',
+          'speechRate',
+          'dailySessionCapMins',
+          'timeControl',
+          'inputMode',
+          'sessionDateKey',
+          'sessionSecondsToday',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.nickname, 40)
+        && data.currentPhase is int && data.currentPhase >= 1 && data.currentPhase <= 5
+        && data.oddsLadderTier in ['minus_QR', 'minus_Q', 'minus_R', 'minus_minor', 'even']
+        && (!('oddsWinsAtTier' in data) || (data.oddsWinsAtTier is int && data.oddsWinsAtTier >= 0 && data.oddsWinsAtTier <= 1000))
+        && (!('bilingualEcho' in data) || data.bilingualEcho is bool)
+        && (!('blunderCheckGate' in data) || data.blunderCheckGate is bool)
+        && data.coordinateVoiceMode in ['en_letter', 'el_letter']
+        && (!('speechRate' in data) || (data.speechRate is number && data.speechRate >= 0.5 && data.speechRate <= 1.5))
+        && (!('dailySessionCapMins' in data) || (data.dailySessionCapMins is int && data.dailySessionCapMins >= 5 && data.dailySessionCapMins <= 60))
+        && (!('timeControl' in data) || data.timeControl in ['untimed', '15+10', '10+5'])
+        && (!('inputMode' in data) || data.inputMode in ['tap', 'tap_and_drag'])
+        && (!('sessionDateKey' in data) || (data.sessionDateKey is string && data.sessionDateKey.size() <= 16))
+        && (!('sessionSecondsToday' in data) || (data.sessionSecondsToday is int && data.sessionSecondsToday >= 0 && data.sessionSecondsToday <= 86400))
+        && isValidEpochMs(data.updatedAt);
+    }
+
+    function isValidLessonProgress(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'lessonId',
+          'status',
+          'stars',
+          'lastPlayedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'lessonId',
+          'status',
+          'stars',
+          'completedSteps',
+          'bestScore',
+          'lastPlayedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.lessonId, 64)
+        && data.lessonId.matches('^[a-z0-9_-]+$')
+        && data.status in ['available', 'practiced', 'mastered']
+        && data.stars is int && data.stars >= 0 && data.stars <= 3
+        && (!('completedSteps' in data) || (data.completedSteps is int && data.completedSteps >= 0 && data.completedSteps <= 100))
+        && (!('bestScore' in data) || (data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 10000))
+        && isValidEpochMs(data.lastPlayedAt);
+    }
+
+    function isValidPuzzleStat(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'puzzleId',
+          'theme',
+          'phase',
+          'easeFactor',
+          'intervalDays',
+          'repetitions',
+          'nextReviewAt',
+          'solvedWithoutHint',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'puzzleId',
+          'theme',
+          'phase',
+          'easeFactor',
+          'intervalDays',
+          'repetitions',
+          'nextReviewAt',
+          'solvedWithoutHint',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.puzzleId, 64)
+        && data.puzzleId.matches('^[a-zA-Z0-9_-]+$')
+        && isNonEmptyString(data.theme, 40)
+        && data.phase is int && data.phase >= 1 && data.phase <= 5
+        && data.easeFactor is number && data.easeFactor >= 1.0 && data.easeFactor <= 5.0
+        && data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 3650
+        && data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 10000
+        && isValidEpochMs(data.nextReviewAt)
+        && data.solvedWithoutHint is bool
+        && isValidEpochMs(data.updatedAt);
+    }
+
+    function isValidSavedGame(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'playedAt',
+          'pgn',
+          'opponent',
+          'oddsTier',
+          'result',
+          'reviewed'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'playedAt',
+          'pgn',
+          'opponent',
+          'oddsTier',
+          'result',
+          'cooldownUntil',
+          'proudMovePly',
+          'journalTakeawayEl',
+          'mistakeTags',
+          'criticalMoments',
+          'reviewed'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && isValidEpochMs(data.playedAt)
+        && data.pgn is string && data.pgn.size() <= 12000
+        && data.opponent in ['adaptive_bot', 'terrible_opening', 'pass_and_play', 'endgame_bot']
+        && data.oddsTier in ['minus_QR', 'minus_Q', 'minus_R', 'minus_minor', 'even']
+        && data.result in ['win', 'loss', 'draw']
+        && (!('cooldownUntil' in data) || isValidEpochMs(data.cooldownUntil))
+        && (!('proudMovePly' in data) || (data.proudMovePly is int && data.proudMovePly >= 0 && data.proudMovePly <= 1000))
+        && (!('journalTakeawayEl' in data) || (data.journalTakeawayEl is string && data.journalTakeawayEl.size() <= 300))
+        && (!('mistakeTags' in data) || isValidMistakeTags(data.mistakeTags))
+        && (!('criticalMoments' in data) || isValidCriticalMoments(data.criticalMoments))
+        && data.reviewed is bool;
+    }
+
+    match /familyProfiles/{profileId} {
+      allow get: if isOwner(profileId);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(profileId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidFamilyProfile(request.resource.data);
+      allow update: if isOwner(profileId)
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidFamilyProfile(request.resource.data);
+      allow delete: if isOwner(profileId) && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /lessonProgress/{docId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidLessonProgress(request.resource.data)
+        && docId == request.auth.uid + '_' + request.resource.data.lessonId;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'lessonId'])
+        && isValidLessonProgress(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /puzzleStats/{docId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidPuzzleStat(request.resource.data)
+        && docId == request.auth.uid + '_' + request.resource.data.puzzleId;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'puzzleId'])
+        && isValidPuzzleStat(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /games/{gameId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSavedGame(request.resource.data)
+        && gameId == request.auth.uid + '_' + string(request.resource.data.playedAt);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged([
+          'ownerId',
+          'playedAt',
+          'pgn',
+          'opponent',
+          'oddsTier',
+          'result',
+          'cooldownUntil',
+          'proudMovePly',
+          'mistakeTags'
+        ])
+        && isValidSavedGame(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Server-only persistent Greek TTS phrase cache (Admin SDK only)
+    match /ttsAudioCache/{cacheKey} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
