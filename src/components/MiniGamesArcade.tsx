@@ -329,7 +329,20 @@ export const MiniGamesArcade: React.FC = () => {
         </div>
       )}
 
-      <CoachBanner messageEl={coachMsg} englishSub={active.englishName} mood={mood} />
+      <CoachBanner
+        messageEl={coachMsg}
+        actionCueEl={
+          gameOver
+            ? '🏆 Τέλος γύρου! Πάτα «Παίξε Ξανά»!'
+            : active.mode === 'coord_race'
+              ? raceRunning
+                ? '👆 Άκου τη διεύθυνση και πάτα το σωστό τετράγωνο!'
+                : '▶ Πάτα «Έναρξη!» για να ξεκινήσει ο αγώνας!'
+              : '👆 Σειρά σου: Πάτα ένα λευκό κομμάτι και παίξε!'
+        }
+        englishSub={active.englishName}
+        mood={mood}
+      />
 
       <ChessBoardView
         fen={fen}

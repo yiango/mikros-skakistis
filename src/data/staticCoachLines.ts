@@ -84,6 +84,8 @@ export const STATIC_COACH_LINES = {
   cdcCenterPraise: 'Μπράβο! Κατέλαβες το κέντρο της σκακιέρας!',
   arenaBlunderAllSafe:
     'Έλεγχος έτοιμος! Όλα σου τα κομμάτια είναι ασφαλή. Τώρα κάνε την κίνησή σου!',
+  arenaHelpBalanced:
+    'Όλα σου τα κομμάτια είναι ασφαλή! Προσπάθησε να φέρεις ένα κομμάτι προς το κέντρο, να αναπτύξεις Ίππο ή Αξιωματικό, ή να κάνεις Ροκέ!',
   arenaBoardFlip: 'Γυρίσαμε τη σκακιέρα 180 μοίρες! Τώρα εξασκείς τη μετατροπή της νίκης!',
   // DetectiveHub & detectiveAnalyzer
   detectiveNoBlunders:

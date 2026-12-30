@@ -1,7 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Lightbulb, RotateCcw, CheckCircle2, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Lightbulb,
+  RotateCcw,
+  CheckCircle2,
+  Star,
+  HelpCircle,
+  Volume2,
+} from 'lucide-react';
 import type { Role } from 'chessops';
-import type { CurriculumLesson, LessonQuizOption } from '../data/curriculum';
+import type { BoardOverlayConfig, CurriculumLesson, LessonQuizOption } from '../data/curriculum';
+import { LESSON_STEP_WHY_EL } from '../data/whyExplanations';
 import { ChessBoardView } from './ChessBoardView';
 import { CoachBanner } from './CoachBanner';
 import { greekAudio } from '../audio/greekAudioEngine';
@@ -33,12 +43,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
   const [coachMsg, setCoachMsg] = useState(step.promptEl);
   const [mood, setMood] = useState<'coach' | 'celebrate' | 'calm' | 'think'>('coach');
   const [stepSolved, setStepSolved] = useState(step.type === 'demo');
-  const [showHint, setShowHint] = useState(false);
+  // 3-level progressive stuck-child Help Ladder:
+  // 0 = hidden, 1 = Explain position + WHY, 2 = Pulse the piece to tap, 3 = Show green arrow + exact move
+  const [helpTier, setHelpTier] = useState<0 | 1 | 2 | 3>(0);
+  const [showWhyBox, setShowWhyBox] = useState(false);
   const [mistakes, setMistakes] = useState(0);
   const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const [paperDotVisible, setPaperDotVisible] = useState(Boolean(step.overlays?.paperDotSquare));
   const [savingSync, setSavingSync] = useState(false);
+
+  const whyText = step.whyEl || LESSON_STEP_WHY_EL[step.id];
+  const primaryMoveUci = step.expectedUcis?.[0];
+  const canVisualStepHelp = step.type === 'move' && Boolean(primaryMoveUci && primaryMoveUci.length >= 4);
 
   const speakCoach = (
     text: string,
@@ -60,13 +77,13 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
     setFen(s.fen);
     setLastMove(undefined);
     setStepSolved(s.type === 'demo');
-    setShowHint(false);
+    setHelpTier(0);
+    setShowWhyBox(s.type === 'demo');
     setSelectedQuizId(null);
     setMood('coach');
     setPaperDotVisible(Boolean(s.overlays?.paperDotSquare));
 
     if (s.autoDemoMoveUci) {
-      // Animate setup move (e.g., Black sprinting d7-d5 over the yellow paper dot!)
       const timer = setTimeout(() => {
         const res = applyUciMove(s.fen, s.autoDemoMoveUci!);
         if (res) {
@@ -93,13 +110,65 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
     return getLegalDestsMap(fen);
   }, [fen, stepSolved, step.type]);
 
-  const activeOverlays = useMemo(() => {
-    if (!step.overlays) return undefined;
-    return {
-      ...step.overlays,
-      paperDotSquare: paperDotVisible ? step.overlays.paperDotSquare : undefined,
-    };
-  }, [step.overlays, paperDotVisible]);
+  // Combine step overlays with progressive stuck-child visual help (Level 2 pulse + Level 3 arrow)
+  const activeOverlays = useMemo<BoardOverlayConfig | undefined>(() => {
+    const base: BoardOverlayConfig = step.overlays
+      ? {
+          ...step.overlays,
+          paperDotSquare: paperDotVisible ? step.overlays.paperDotSquare : undefined,
+        }
+      : {};
+
+    if (!stepSolved && canVisualStepHelp && primaryMoveUci) {
+      const fromSq = primaryMoveUci.slice(0, 2);
+      const toSq = primaryMoveUci.slice(2, 4);
+      if (helpTier === 2) {
+        base.pulsePieceSquare = fromSq;
+      } else if (helpTier === 3) {
+        base.pulsePieceSquare = fromSq;
+        base.arrows = [
+          ...(base.arrows ?? []),
+          { from: fromSq, to: toSq, color: 'green' },
+        ];
+      }
+    }
+
+    return Object.keys(base).length > 0 ? base : undefined;
+  }, [step.overlays, paperDotVisible, stepSolved, canVisualStepHelp, primaryMoveUci, helpTier]);
+
+  const actionCueEl = useMemo(() => {
+    if (stepSolved) {
+      return stepIdx < lesson.steps.length - 1
+        ? '🌟 Μπράβο! Πάτα «Επόμενο Βήμα» παρακάτω!'
+        : '🏆 Μπράβο! Πάτα «Τέλος Μαθήματος!»';
+    }
+    if (step.actionCueEl) return step.actionCueEl;
+    if (step.type === 'quiz') return '👆 Διάλεξε τη σωστή απάντηση παρακάτω!';
+    if (step.type === 'demo') return '👀 Κοίτα τη σκακιέρα και πάτα «Επόμενο Βήμα»!';
+    const side = (step.orientation ?? 'white') === 'black' ? 'μαύρο' : 'λευκό';
+    if (step.type === 'live_drill') return `🎮 Σειρά σου: Πάτα ένα ${side} κομμάτι και παίξε!`;
+    return `👆 Σειρά σου: Πάτα ένα ${side} κομμάτι και κάνε τη σωστή κίνηση!`;
+  }, [stepSolved, stepIdx, lesson.steps.length, step]);
+
+  const handleProgressiveHelp = () => {
+    const maxTier: 1 | 3 = canVisualStepHelp ? 3 : 1;
+    const nextTier = Math.min(maxTier, helpTier + 1) as 1 | 2 | 3;
+    setHelpTier(nextTier);
+    setShowWhyBox(true);
+    setMood('think');
+
+    if (nextTier === 1) {
+      const explainText = step.hintEl || whyText || STATIC_COACH_LINES.lessonDefaultWrong;
+      speakCoach(explainText);
+    } else if (nextTier === 2 && primaryMoveUci) {
+      const fromSq = primaryMoveUci.slice(0, 2);
+      speakCoach(`Κοίτα το φωτισμένο κομμάτι στο ${fromSq}! Πού μπορεί να πάει;`);
+    } else if (nextTier === 3 && primaryMoveUci) {
+      const fromSq = primaryMoveUci.slice(0, 2);
+      const toSq = primaryMoveUci.slice(2, 4);
+      speakCoach(`Δες το πράσινο βέλος: παίξε από το ${fromSq} στο ${toSq}!`);
+    }
+  };
 
   const handleMove = (from: string, to: string, promotion?: Role) => {
     if (stepSolved) return;
@@ -117,6 +186,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         setLastMove([from, to]);
         if (res.isEnPassant) setPaperDotVisible(false);
         setStepSolved(true);
+        setShowWhyBox(true);
         setMood('celebrate');
         speakCoach(step.successEl || STATIC_COACH_LINES.lessonDefaultSuccess, {
           style: 'excited_praise',
@@ -141,6 +211,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
       if (res.isCheckmate) {
         greekAudio.playSfx('success');
         setStepSolved(true);
+        setShowWhyBox(true);
         setMood('celebrate');
         speakCoach(STATIC_COACH_LINES.lessonDrillMate, {
           style: 'excited_praise',
@@ -157,7 +228,6 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         return;
       }
 
-      // Give live K+Q Stop-Rule guidance when applicable
       if (step.overlays?.showKqBox) {
         const box = analyzeKqBoxMethod(res.fen, 'white');
         if (box?.stopRuleTriggered) {
@@ -165,7 +235,6 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         }
       }
 
-      // Pedagogical endgame bot responds smoothly
       setTimeout(() => {
         const botChoice = chooseBotMove(res.fen, 'endgame_bot', 'gentle', profile.coordinateVoiceMode);
         if (!botChoice) return;
@@ -184,6 +253,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
     if (opt.correct) {
       greekAudio.playSfx('success');
       setStepSolved(true);
+      setShowWhyBox(true);
       setMood('celebrate');
       speakCoach(opt.feedbackEl, { style: 'excited_praise' });
     } else {
@@ -237,7 +307,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
           <button
             type="button"
             onClick={onExit}
-            className="w-full py-3.5 rounded-2xl bg-[#1b4332] text-white font-extrabold text-base shadow-sm active:scale-[0.98]"
+            className="w-full py-3.5 rounded-2xl bg-[#1b4332] border-b-4 border-[#122e22] text-white font-extrabold text-base shadow-sm active:scale-[0.98]"
           >
             Πίσω στο Ταξίδι μου
           </button>
@@ -247,9 +317,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
   }
 
   const orientation = step.orientation ?? 'white';
+  const helpButtonLabel =
+    helpTier === 0
+      ? canVisualStepHelp
+        ? 'Βοήθεια (1/3)'
+        : 'Εξήγησέ μου'
+      : helpTier === 1 && canVisualStepHelp
+        ? 'Δείξε Κομμάτι (2/3)'
+        : canVisualStepHelp
+          ? 'Δείξε Κίνηση (3/3)'
+          : 'Άκου ξανά τη βοήθεια';
 
   return (
-    <div className="px-3 pt-2 pb-4 max-w-[460px] mx-auto flex flex-col gap-2.5">
+    <div className="px-3 pt-2 pb-6 max-w-[460px] mx-auto flex flex-col gap-2.5">
       {/* Top step bar */}
       <div className="flex items-center justify-between gap-2">
         <button
@@ -263,7 +343,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
           <ArrowLeft className="w-4 h-4" /> Πίσω
         </button>
         <div className="flex-1 text-center min-w-0">
-          <p className="text-xs font-extrabold text-emerald-800 truncate">{step.titleEl}</p>
+          <p className="text-xs font-extrabold text-emerald-900 truncate">{step.titleEl}</p>
           <div className="flex items-center justify-center gap-1.5 mt-1">
             {lesson.steps.map((st, idx) => (
               <span
@@ -279,15 +359,20 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
             ))}
           </div>
         </div>
-        <span className="text-xs font-extrabold text-stone-500 bg-white px-2.5 py-1.5 rounded-xl border border-stone-200">
+        <span className="text-xs font-extrabold text-stone-600 bg-white px-2.5 py-1.5 rounded-xl border border-stone-200">
           {stepIdx + 1}/{lesson.steps.length}
         </span>
       </div>
 
-      {/* Greek Coach Audio Banner */}
-      <CoachBanner messageEl={coachMsg} englishSub={step.englishEcho} mood={mood} />
+      {/* Full Unclipped Greek Coach Audio Banner + Action Cue */}
+      <CoachBanner
+        messageEl={coachMsg}
+        actionCueEl={actionCueEl}
+        englishSub={step.englishEcho}
+        mood={mood}
+      />
 
-      {/* Full-Bleed Mobile Chessboard + Pedagogical SVG Overlays */}
+      {/* High-Contrast Framed Chessboard + Pedagogical SVG Overlays */}
       <ChessBoardView
         fen={fen}
         orientation={orientation}
@@ -324,7 +409,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
                 type="button"
                 disabled={stepSolved}
                 onClick={() => handleQuizOption(opt)}
-                className={`w-full text-left px-4 py-3 rounded-2xl border-2 font-bold text-sm shadow-sm transition active:scale-[0.99] ${style}`}
+                className={`w-full text-left px-4 py-3 rounded-2xl border-2 border-b-4 font-bold text-sm shadow-xs transition active:scale-[0.99] ${style}`}
               >
                 <div>{opt.labelEl}</div>
                 {profile.bilingualEcho && opt.englishSub && (
@@ -338,26 +423,57 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         </div>
       )}
 
-      {/* Hint Drawer */}
-      {showHint && step.hintEl && !stepSolved && (
-        <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-3.5 py-2.5 text-sm font-bold">
-          💡 {step.hintEl}
+      {/* Structured Stuck-Child Help + "Γιατί;" Explanation Card */}
+      {(helpTier > 0 || showWhyBox) && (step.hintEl || whyText) && (
+        <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 space-y-2 shadow-xs">
+          {helpTier > 0 && step.hintEl && !stepSolved && (
+            <div className="text-sm font-extrabold text-amber-950 leading-snug">
+              💡 <span className="underline decoration-amber-400">Συμβουλή:</span> {step.hintEl}
+            </div>
+          )}
+          {whyText && (
+            <div className="flex items-start justify-between gap-2 bg-white/80 rounded-xl p-2.5 border border-amber-200">
+              <p className="text-xs font-bold text-slate-800 leading-relaxed">
+                <span className="font-black text-[#1b4332]">🤔 Γιατί; </span>
+                {whyText}
+              </p>
+              <button
+                type="button"
+                onClick={() => speakCoach(whyText)}
+                aria-label="Άκου την εξήγηση Γιατί"
+                className="shrink-0 w-8 h-8 rounded-lg bg-amber-200 text-[#1b4332] flex items-center justify-center active:scale-95"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       {/* Bottom Thumb-Safe Action Dock */}
       <div className="flex items-center gap-2 pt-1">
-        {!stepSolved && step.hintEl && (
-          <button
-            type="button"
-            onClick={() => {
-              setShowHint(true);
-              speakCoach(step.hintEl!);
-            }}
-            className="flex-1 h-12 rounded-2xl bg-amber-100 text-amber-950 font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95"
-          >
-            <Lightbulb className="w-4 h-4" /> Βοήθεια
-          </button>
+        {!stepSolved && (
+          <>
+            <button
+              type="button"
+              onClick={handleProgressiveHelp}
+              className="flex-1 h-12 rounded-2xl bg-amber-300 border-b-4 border-amber-500 text-[#1b4332] font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 shadow-xs"
+            >
+              <Lightbulb className="w-4 h-4" /> {helpButtonLabel}
+            </button>
+            {whyText && !showWhyBox && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowWhyBox(true);
+                  speakCoach(whyText);
+                }}
+                className="h-12 px-3.5 rounded-2xl bg-white border-2 border-emerald-300 text-[#1b4332] font-black text-xs flex items-center justify-center gap-1 active:scale-95"
+              >
+                <HelpCircle className="w-4 h-4" /> Γιατί;
+              </button>
+            )}
+          </>
         )}
 
         {(step.type === 'live_drill' || step.type === 'move') && !stepSolved && (
@@ -366,13 +482,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
             onClick={() => {
               setFen(step.fen);
               setLastMove(undefined);
+              setHelpTier(0);
               setPaperDotVisible(Boolean(step.overlays?.paperDotSquare));
               speakCoach(step.promptEl, {
                 audioKey: step.audioKey,
                 englishEcho: step.englishEcho,
               });
             }}
-            className="h-12 px-4 rounded-2xl bg-white border border-stone-200 text-stone-700 font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95"
+            className="h-12 px-3.5 rounded-2xl bg-white border-2 border-stone-200 text-stone-700 font-extrabold text-sm flex items-center justify-center gap-1 active:scale-95"
           >
             <RotateCcw className="w-4 h-4" /> Ξανά
           </button>
@@ -382,7 +499,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
           <button
             type="button"
             onClick={() => void handleNext()}
-            className="flex-1 h-13 rounded-2xl bg-[#1b4332] text-white font-black text-base flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+            className="flex-1 h-13 rounded-2xl bg-[#1b4332] border-b-4 border-[#102b1f] text-white font-black text-base flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
           >
             <CheckCircle2 className="w-5 h-5 text-amber-300" />
             {stepIdx < lesson.steps.length - 1 ? 'Επόμενο Βήμα' : 'Τέλος Μαθήματος!'}

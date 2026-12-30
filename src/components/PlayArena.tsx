@@ -9,6 +9,7 @@ import {
   Bot,
   Flame,
   CheckCircle2,
+  Lightbulb,
 } from 'lucide-react';
 import type { Role } from 'chessops';
 import { ChessBoardView } from './ChessBoardView';
@@ -337,6 +338,23 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
       {/* Coach Audio Banner */}
       <CoachBanner
         messageEl={coachMsg}
+        actionCueEl={
+          outcome
+            ? outcome === 'win'
+              ? '🏆 Νίκησες! Μπράβο πρωταθλητή!'
+              : outcome === 'loss'
+                ? '💙 Καλή προσπάθεια! Πάρε μια ανάσα!'
+                : '🤝 Ωραία ισοπαλία!'
+            : botThinking
+              ? '🤔 Ο αντίπαλος σκέφτεται την κίνησή του...'
+              : mode !== 'pass_and_play' && profile.blunderCheckGate && !blunderCheckPassed
+                ? '✋ Πρώτα πάτα το κίτρινο κουμπί «Έλεγξα» παρακάτω!'
+                : mode === 'pass_and_play'
+                  ? turnColor === 'white'
+                    ? '⚪ Σειρά των Λευκών!'
+                    : '⚫ Σειρά των Μαύρων!'
+                  : '👆 Σειρά σου: Πάτα ένα κομμάτι σου και παίξε!'
+        }
         englishSub={
           mode === 'adaptive_bot'
             ? ODDS_TIER_LABELS[profile.oddsLadderTier].en
@@ -358,17 +376,19 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
         check={pos?.isCheck() ?? false}
         inputMode={profile.inputMode}
         viewOnly={Boolean(outcome)}
-        overlays={
-          hangingWhiteSquares.length > 0
-            ? {
-                highlightSquares: hangingWhiteSquares.map((sq) => ({
-                  square: sq,
-                  color: 'red',
-                  label: 'Προσοχή!',
-                })),
-              }
-            : undefined
-        }
+        overlays={(() => {
+          const highlights: Array<{ square: string; color: 'red' | 'green'; label: string }> = [];
+          if (showDangerPulse) {
+            for (const sq of hangingWhiteSquares) {
+              highlights.push({ square: sq, color: 'red', label: 'Κίνδυνος!' });
+            }
+            const enemyColor = orientation === 'white' ? 'black' : 'white';
+            for (const sq of findHangingPieces(fen, enemyColor)) {
+              highlights.push({ square: sq, color: 'green', label: 'Δωρεάν!' });
+            }
+          }
+          return highlights.length > 0 ? { highlightSquares: highlights } : undefined;
+        })()}
         onMove={handlePlayerMove}
       />
 
@@ -388,7 +408,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
               speak(STATIC_COACH_LINES.arenaBlunderAllSafe);
             }
           }}
-          className="w-full py-3.5 px-4 rounded-2xl bg-amber-400 text-[#1b4332] font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
+          className="w-full py-3.5 px-4 rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-[#1b4332] font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
         >
           <Hand className="w-5 h-5" />
           Κάτσε στα χέρια σου: Έλεγξα τι μπορεί να με κόψει!
@@ -457,27 +477,52 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
         </div>
       )}
 
-      {/* Bottom controls */}
+      {/* Bottom controls + Live Coach Position Help Button */}
       {!outcome && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setShowDangerPulse(true);
+              setBlunderCheckPassed(true);
+              setMood('think');
+              const myHanging = findHangingPieces(fen, orientation);
+              const enemyColor = orientation === 'white' ? 'black' : 'white';
+              const enemyHanging = findHangingPieces(fen, enemyColor);
+              if (myHanging.length > 0) {
+                speak(
+                  `Βοήθεια θέσης! Πρόσεξε τα κόκκινα τετράγωνα (${myHanging.join(', ')}) — κάποιο κομμάτι σου απειλείται! Φύλαξέ το ή φύγε σε ασφαλές τετράγωνο!`
+                );
+              } else if (enemyHanging.length > 0) {
+                speak(
+                  `Βοήθεια θέσης! Κοίτα τα πράσινα τετράγωνα (${enemyHanging.join(', ')}) — ο αντίπαλος άφησε κομμάτι αφύλακτο!`
+                );
+              } else {
+                speak(STATIC_COACH_LINES.arenaHelpBalanced);
+              }
+            }}
+            className="h-11 px-3 rounded-2xl bg-amber-300 border-b-4 border-amber-500 text-[#1b4332] font-black text-xs flex items-center gap-1 active:scale-95 shrink-0"
+          >
+            <Lightbulb className="w-4 h-4" /> Βοήθεια
+          </button>
           <button
             type="button"
             onClick={() => setThinkingOutLoud((v) => !v)}
-            className={`flex-1 h-11 rounded-2xl border font-bold text-xs px-2.5 flex items-center justify-center gap-1.5 ${
+            className={`flex-1 h-11 rounded-2xl border font-bold text-xs px-2 flex items-center justify-center gap-1 ${
               thinkingOutLoud
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
                 : 'bg-white border-stone-200 text-stone-600'
             }`}
           >
-            🗣️ {thinkingOutLoud ? 'Σκέψη Δυνατά: ΝΑΙ' : 'Σκέψη Δυνατά: ΟΧΙ'}
+            🗣️ {thinkingOutLoud ? 'Φωνή: ΝΑΙ' : 'Φωνή: ΟΧΙ'}
           </button>
           <button
             type="button"
             onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
-            className="h-11 px-3.5 rounded-2xl bg-white border border-stone-200 text-stone-700 font-bold text-xs flex items-center gap-1"
+            className="h-11 px-3 rounded-2xl bg-white border border-stone-200 text-stone-700 font-bold text-xs flex items-center gap-1"
             aria-label="Γύρισε τη σκακιέρα"
           >
-            <RefreshCw className="w-4 h-4" /> Γύρισε
+            <RefreshCw className="w-4 h-4" />
           </button>
           <button
             type="button"

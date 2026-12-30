@@ -162,7 +162,15 @@ export const DetectiveHub: React.FC<DetectiveHubProps> = ({ initialGameId }) => 
           </span>
         </div>
 
-        <CoachBanner messageEl={coachMsg} mood={solvedCurrentMoment ? 'celebrate' : 'think'} />
+        <CoachBanner
+          messageEl={coachMsg}
+          actionCueEl={
+            solvedCurrentMoment
+              ? '🌟 Τέλεια λύση Ντετέκτιβ!'
+              : '🕵️ Βρες μια πιο ασφαλή λευκή κίνηση στη σκακιέρα!'
+          }
+          mood={solvedCurrentMoment ? 'celebrate' : 'think'}
+        />
 
         {moment && (
           <ChessBoardView

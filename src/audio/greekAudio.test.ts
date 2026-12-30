@@ -84,4 +84,19 @@ describe('Static Greek audio bundle & TTS resilience', () => {
       hasStaticAudio(STATIC_COACH_LINES.arenaLoss, { style: 'calm_empathy' })
     ).toBe(true);
   });
+
+  it('places the Read-the-Board lesson first and bundles a Why explanation for every step', async () => {
+    const { LESSON_STEP_WHY_EL, PUZZLE_THEME_WHY_EL } = await import('../data/whyExplanations');
+    expect(CURRICULUM_LESSONS[0].id).toBe('wk0_read_the_board');
+    for (const lesson of CURRICULUM_LESSONS) {
+      for (const step of lesson.steps) {
+        const why = step.whyEl || LESSON_STEP_WHY_EL[step.id];
+        expect(why, `Missing whyEl for ${lesson.id}/${step.id}`).toBeTruthy();
+        expect(hasStaticAudio(why!, { coordinateMode: 'en_letter' })).toBe(true);
+      }
+    }
+    for (const why of Object.values(PUZZLE_THEME_WHY_EL)) {
+      expect(hasStaticAudio(why)).toBe(true);
+    }
+  });
 });

@@ -15,6 +15,10 @@ export interface LessonQuizOption {
 export interface BoardOverlayConfig {
   paperDotSquare?: string;          // Yellow paper dot for En Passant!
   highlightSquares?: Array<{ square: string; color: 'green' | 'gold' | 'red' | 'blue'; label?: string }>;
+  highlightFiles?: string[];        // Vertical street bands (e.g., ['e']) for coordinate reading!
+  highlightRanks?: number[];        // Horizontal floor bands (e.g., [4]) for coordinate reading!
+  pulsePieceSquare?: string;        // Pulsing golden ring + "Πάτα!" badge for stuck-child Help Level 2!
+  showAllSquareLabels?: boolean;    // Crisp on-square a1..h8 grid labels for learning coordinates!
   arrows?: Array<{ from: string; to: string; color: 'green' | 'gold' | 'red' | 'blue' }>;
   countTargetSquare?: string;       // Show X-ray attackers vs defenders overlay!
   showKqBox?: boolean;              // Show K+Q shrinking box & Stop Rule
@@ -27,7 +31,9 @@ export interface LessonStep {
   id: string;
   type: LessonStepType;
   titleEl: string;
+  actionCueEl?: string;             // Crisp 1-line kid cue ("👆 Πάτα το λευκό πιόνι...")
   promptEl: string;
+  whyEl?: string;                   // Warm 7-year-old explanation of WHY this rule or move works
   englishEcho?: string;
   audioKey?: string;
   fen: string;
@@ -59,6 +65,140 @@ export interface CurriculumLesson {
 
 export const CURRICULUM_LESSONS: CurriculumLesson[] = [
   // =========================================================================
+  // LESSON 0: HOW TO READ THE BOARD, COORDINATES & A POSITION (AND WHY!)
+  // =========================================================================
+  {
+    id: 'wk0_read_the_board',
+    phase: 1,
+    launchWeek: 1,
+    titleEl: 'Πώς Διαβάζουμε τη Σκακιέρα & τη Θέση',
+    subtitleEl: 'Δρόμοι (a–h), Όροφοι (1–8), οι 3 ερωτήσεις του Ντετέκτιβ — και ΓΙΑΤΙ!',
+    englishTitle: 'How to Read the Board & a Position',
+    durationMins: 5,
+    icon: '🗺️',
+    badgeEl: 'Ξεκίνα Εδώ!',
+    steps: [
+      {
+        id: 'read_1_files',
+        type: 'move',
+        titleEl: '1. Οι Δρόμοι της Σκακιέρας (a–h)',
+        actionCueEl: '👆 Πάτα το λευκό πιόνι στο e2 και σπρώξε το στο e4!',
+        promptEl:
+          'Καλώς ήρθες! Η σκακιέρα είναι σαν μια μικρή πόλη. Κάτω-κάτω βλέπεις τα γράμματα a μέχρι h: είναι οι Δρόμοι από κάτω προς τα πάνω! Πάτα το λευκό πιόνι στον δρόμο e (e2) και ανέβασέ το δύο βήματα στο e4!',
+        whyEl:
+          'Γιατί μαθαίνουμε τους δρόμους a μέχρι h; Γιατί έτσι κάθε τετράγωνο έχει το δικό του όνομα, σαν διεύθυνση σπιτιού, και βρίσκουμε αμέσως ποιο κομμάτι κοιτάμε!',
+        englishEcho: 'Files a to h are vertical streets',
+        fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',
+        expectedUcis: ['e2e4'],
+        successEl: 'Μπράβο! Ανέβηκες τον δρόμο e από το e2 στο e4!',
+        hintEl: 'Πάτα πρώτα το λευκό πιόνι στο e2 και μετά πάτα στο πράσινο τετράγωνο e4!',
+        overlays: {
+          highlightFiles: ['e'],
+          highlightSquares: [{ square: 'e4', color: 'green', label: 'e4 ★' }],
+          arrows: [{ from: 'e2', to: 'e4', color: 'green' }],
+          showAllSquareLabels: true,
+        },
+      },
+      {
+        id: 'read_2_address',
+        type: 'move',
+        titleEl: '2. Δρόμος + Όροφος = Διεύθυνση!',
+        actionCueEl: '👆 Πήδηξε με τον λευκό Ίππο πάνω στο χρυσό αστέρι f3!',
+        promptEl:
+          'Στα αριστερά της σκακιέρας βλέπεις τους αριθμούς 1 μέχρι 8: είναι οι Όροφοι! Όταν ενώνεις τον Δρόμο f με τον 3ο Όροφο, βρίσκεις ακριβώς το τετράγωνο f3! Πάτα το αλογάκι σου στο g1 και πήδηξε στο f3!',
+        whyEl:
+          'Γιατί βοηθάει η διεύθυνση; Γιατί όταν ο προπονητής σου λέει «κοίτα στο f3», το μάτι σου πάει κατευθείαν στον δρόμο f και ανεβαίνει στον 3ο όροφο χωρίς να μπερδεύεσαι!',
+        englishEcho: 'Street plus floor equals square address',
+        fen: '4k3/8/8/8/8/8/8/4K1N1 w - - 0 1',
+        expectedUcis: ['g1f3'],
+        successEl: 'Τέλεια! Τώρα ξέρεις να διαβάζεις κάθε διεύθυνση: πρώτα ο Δρόμος, μετά ο Όροφος!',
+        hintEl: 'Ακολούθησε τον μπλε δρόμο f από κάτω και τον χρυσό 3ο όροφο από αριστερά: συναντιούνται στο f3!',
+        overlays: {
+          highlightFiles: ['f'],
+          highlightRanks: [3],
+          highlightSquares: [{ square: 'f3', color: 'gold', label: 'f3 ★' }],
+          showAllSquareLabels: true,
+        },
+      },
+      {
+        id: 'read_3_who_attacks',
+        type: 'move',
+        titleEl: '3. Διάβασε τη Θέση: Ποιος με απειλεί;',
+        actionCueEl: '👆 Πάτα τον λευκό Αξιωματικό στο e4 και φύγε σε ασφαλές τετράγωνο!',
+        promptEl:
+          'Τώρα μαθαίνουμε πώς διαβάζουμε μια θέση! Πριν παίξεις, ρώτα ΠΑΝΤΑ πρώτα: «Απειλεί ο αντίπαλος κάποιο δικό μου κομμάτι;» Κοίτα το κόκκινο βέλος: ο μαύρος Πύργος στο e8 στοχεύει τον Αξιωματικό σου στο e4! Σώσε τον σε ασφαλές τετράγωνο!',
+        whyEl:
+          'Γιατί ρωτάμε πρώτα ποιος μας απειλεί; Γιατί ο Αξιωματικός αξίζει 3 πόντους και κανείς δεν τον φυλάει! Αν δεν διαβάσεις την απειλή του αντιπάλου, θα τον χάσεις δωρεάν στην επόμενη κίνηση.',
+        englishEcho: 'First ask: who is threatening my pieces?',
+        fen: '4r1k1/8/8/8/4B3/8/5PPP/6K1 w - - 0 1',
+        expectedUcis: ['e4d5', 'e4c6', 'e4b7', 'e4f5', 'e4g6', 'e4d3', 'e4c2', 'e4b1', 'e4f3'],
+        wrongMoveFeedbackEl:
+          'Πρόσεξε! Ο Αξιωματικός σου στο e4 κινδυνεύει ακόμα από τον μαύρο Πύργο (ή πάτησε σε απειλούμενο τετράγωνο). Μετακίνησέ τον σε ασφαλές διαγώνιο τετράγωνο όπως το d5 ή το d3!',
+        successEl: 'Μπράβο Ντετέκτιβ! Διάβασες σωστά την απειλή και έσωσες τον Αξιωματικό σου!',
+        hintEl: 'Πάτα τον λευκό Αξιωματικό στο e4 και πήγαινέ τον μακριά από τον δρόμο e, για παράδειγμα στο d5 ή στο d3!',
+        overlays: {
+          arrows: [{ from: 'e8', to: 'e4', color: 'red' }],
+          highlightSquares: [{ square: 'e4', color: 'red', label: 'Κίνδυνος!' }],
+        },
+      },
+      {
+        id: 'read_4_guarded_vs_free',
+        type: 'move',
+        titleEl: '4. Φυλαγμένο ή Δωρεάν; (Και ΓΙΑΤΙ!)',
+        actionCueEl: '👆 Κόψε με τη Βασίλισσά σου το αφύλακτο μαύρο κομμάτι!',
+        promptEl:
+          'Διάβασε καλά τη θέση! Η λευκή Βασίλισσα στο d4 βλέπει ΔΥΟ μαύρα κομμάτια: τον Πύργο στο d7 που τον φυλάει ο μαύρος Βασιλιάς, και τον Ίππο στο g4 που είναι εντελώς μόνος του! Ποιο από τα δύο πρέπει να κόψεις;',
+        whyEl:
+          'Γιατί ΔΕΝ κόβουμε τον Πύργο στο d7; Γιατί αν κόψεις στο d7, ο μαύρος Βασιλιάς από το e8 θα κόψει τη Βασίλισσά σου — χάνεις 9 πόντους για 5! Ο Ίππος στο g4 όμως δεν έχει φρουρό, άρα τον κερδίζεις δωρεάν!',
+        englishEcho: 'Capture the undefended piece, not the guarded one',
+        fen: '4k3/3r4/8/8/3Q2n1/8/6PP/6K1 w - - 0 1',
+        expectedUcis: ['d4g4'],
+        wrongMoveFeedbackEl:
+          'Ώπα! Αν κόψεις στο d7, ο μαύρος Βασιλιάς από το e8 θα κόψει τη Βασίλισσά σου! Κοίτα δεξιά στο g4: ο Ίππος είναι εντελώς αφύλακτος!',
+        successEl: 'Εξαιρετικό διάβασμα! Πάντα ελέγχουμε αν ένα κομμάτι έχει φρουρό πριν το κόψουμε!',
+        hintEl: 'Πάτα τη λευκή Βασίλισσα στο d4 και πήγαινέ την δεξιά στον αφύλακτο μαύρο Ίππο στο g4!',
+        overlays: {
+          arrows: [{ from: 'e8', to: 'd7', color: 'red' }],
+          highlightSquares: [
+            { square: 'd7', color: 'red', label: 'Φυλάγεται!' },
+            { square: 'g4', color: 'green', label: 'Δωρεάν!' },
+          ],
+        },
+      },
+      {
+        id: 'read_5_why_plan',
+        type: 'quiz',
+        titleEl: '5. Οι 3 Ερωτήσεις Πριν από Κάθε Κίνηση',
+        actionCueEl: '👆 Διάλεξε τη σωστή απάντηση παρακάτω!',
+        promptEl:
+          'Τέλεια, έμαθες πώς διαβάζουμε τη σκακιέρα! Ποιες είναι οι 3 ερωτήσεις που κάνουμε ΠΑΝΤΑ πριν αγγίξουμε ένα κομμάτι;',
+        whyEl:
+          'Γιατί λειτουργούν αυτές οι 3 ερωτήσεις σε κάθε παρτίδα; Γιατί έτσι δεν χάνεις κομμάτια από βιασύνη και βλέπεις αμέσως τα δωρεάν κομμάτια και τα Ματ!',
+        englishEcho: 'The 3 questions to read any chess position',
+        fen: '4k3/5ppp/8/2b5/4P3/5N2/5PPP/4R1K1 w - - 0 1',
+        quizOptions: [
+          {
+            id: 'three_questions',
+            labelEl: '1) Ποιος με απειλεί; 2) Είναι ασφαλή τα κομμάτια μου; 3) Τι μπορώ να κερδίσω;',
+            englishSub: 'Threats -> Safety -> My best attack',
+            correct: true,
+            feedbackEl:
+              'Ακριβώς! Αυτό είναι το μυστικό των δυνατών σκακιστών: πρώτα διαβάζουμε τι απειλεί ο αντίπαλος, μετά ελέγχουμε ασφάλεια και μετά επιτιθέμεθα!',
+          },
+          {
+            id: 'rush_move',
+            labelEl: 'Παίζω γρήγορα το πρώτο κομμάτι που βλέπω χωρίς να κοιτάξω τον αντίπαλο',
+            englishSub: 'Move fast without looking',
+            correct: false,
+            feedbackEl:
+              'Αν παίξουμε γρήγορα χωρίς να διαβάσουμε πρώτα τη θέση, μπορεί να αφήσουμε τη Βασίλισσα αφύλακτη ή να μη δούμε ένα Σαχ! Πρώτα κάνουμε τις 3 ερωτήσεις!',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
   // WEEK 1 / PHASE 1: CPR CHECK ESCAPE & CASTLING (ΡΟΚΕ)
   // =========================================================================
   {
@@ -75,9 +215,12 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'cpr_1_capture',
         type: 'move',
-        titleEl: '1. C — Κόψιμο (Capture)',
+        titleEl: '1. Κόψιμο (Capture)',
+        actionCueEl: '👆 Πάτα τον λευκό Πύργο στο a2 (ή τον Βασιλιά) και κόψε τη μαύρη Βασίλισσα!',
         promptEl:
           'Σαχ στον Βασιλιά σου! Πρώτα ελέγχουμε πάντα αν μπορούμε να ΚΟΨΟΥΜΕ το κομμάτι που κάνει Σαχ. Ποιο κομμάτι σου μπορεί να κόψει τη μαύρη Βασίλισσα στο e2;',
+        whyEl:
+          'Γιατί ελέγχουμε πρώτα το Κόψιμο; Γιατί αν απλώς έφευγε ο Βασιλιάς σου, η μαύρη Βασίλισσα θα έμενε ζωντανή στη σκακιέρα! Κόβοντάς την, σώζεις τον Βασιλιά σου ΚΑΙ κερδίζεις 9 πόντους!',
         englishEcho: 'Capture the checking piece',
         fen: '4k3/8/8/8/8/8/R3q3/4K3 w - - 0 1',
         expectedUcis: ['a2e2', 'e1e2'],

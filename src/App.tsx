@@ -23,6 +23,7 @@ import { ParentHub } from './components/ParentHub';
 import { useFamilyStore } from './store/useFamilyStore';
 import { greekAudio, warmBackendService } from './audio/greekAudioEngine';
 import { REFLECTION_OPTIONS } from './data/staticCoachLines';
+import { CoachAvatar } from './components/CoachAvatar';
 import { getStandaloneBrowserUrl } from './firebase';
 
 type MainTab = 'home' | 'play' | 'puzzles' | 'detective' | 'parent';
@@ -67,11 +68,13 @@ export const App: React.FC = () => {
   const softWrapUpReached = minsElapsed >= Math.max(12, capMins - 3);
 
   const completedCount = Object.keys(lessonProgress).length;
+  const nextRecommendedLesson =
+    CURRICULUM_LESSONS.find((l) => !lessonProgress[l.id]) ?? CURRICULUM_LESSONS[0];
 
   // Fullscreen subviews (Active Lesson or Glossary)
   if (activeLesson) {
     return (
-      <div className="min-h-dvh bg-[#faf6ee] pt-safe pb-safe">
+      <div className="min-h-dvh bg-[#fdf8ee] pt-safe pb-safe">
         <LessonPlayer lesson={activeLesson} onExit={() => setActiveLesson(null)} />
       </div>
     );
@@ -79,7 +82,7 @@ export const App: React.FC = () => {
 
   if (showGlossary) {
     return (
-      <div className="min-h-dvh bg-[#faf6ee] pt-safe pb-safe">
+      <div className="min-h-dvh bg-[#fdf8ee] pt-safe pb-safe">
         <GlossaryView onBack={() => setShowGlossary(false)} />
       </div>
     );
@@ -87,16 +90,14 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="min-h-dvh bg-[#faf6ee] flex flex-col"
+      className="min-h-dvh bg-[#fdf8ee] flex flex-col"
       onPointerDown={() => greekAudio.unlock()}
     >
       {/* Compact Portrait Mobile Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#faf6ee]/95 backdrop-blur border-b border-stone-200 pt-safe">
+      <header className="sticky top-0 z-30 bg-[#fdf8ee]/95 backdrop-blur border-b border-stone-200 pt-safe">
         <div className="max-w-[460px] mx-auto px-3.5 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#1b4332] text-amber-300 flex items-center justify-center text-xl shadow-xs shrink-0">
-              🐴
-            </div>
+            <CoachAvatar mood="coach" size="sm" />
             <div className="min-w-0">
               <h1 className="text-sm font-black text-[#1b4332] truncate leading-tight">
                 {profile.nickname}
@@ -181,18 +182,18 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            {/* Today's 15-Minute Routine Hero Card */}
+            {/* Child-Friendly Start Hero Card — Unmistakable Primary Action! */}
             <div className="bg-gradient-to-br from-[#1b4332] to-[#2d6a4f] text-white rounded-3xl p-4 shadow-md space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-black uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full text-amber-300">
-                    Κανόνας 15–20 Λεπτών
+                    🐴 Γεια σου, Πρωταθλητή!
                   </span>
                   <h2 className="text-xl font-black mt-1.5 leading-tight">
                     Το Ταξίδι μου στη Σκακιέρα
                   </h2>
-                  <p className="text-xs text-emerald-100 mt-1 font-semibold">
-                    5 λεπτά γρίφοι + 1 ειδικός κανόνας ή μίνι-παιχνίδι + 30″ αναστοχασμός!
+                  <p className="text-xs text-emerald-100 mt-1 font-semibold leading-snug">
+                    Πάτα το κίτρινο κουμπί για να ξεκινήσεις το επόμενο μάθημα με τον Κόουτς Ιππάκο!
                   </p>
                 </div>
                 <div className="bg-white/15 rounded-2xl px-3 py-2 text-center shrink-0">
@@ -200,13 +201,35 @@ export const App: React.FC = () => {
                   <div className="text-[10px] font-bold text-emerald-100">Μαθήματα</div>
                 </div>
               </div>
+
+              {/* Big Obvious Next-Lesson Launch Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  greekAudio.unlock();
+                  setActiveLesson(nextRecommendedLesson);
+                }}
+                className="w-full py-3.5 px-4 rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-[#1b4332] font-black text-sm flex items-center justify-between gap-2 shadow-sm active:scale-[0.98]"
+              >
+                <span className="flex items-center gap-2 text-left min-w-0">
+                  <span className="text-xl shrink-0">{nextRecommendedLesson.icon}</span>
+                  <span className="truncate">
+                    {completedCount === 0 ? 'Ξεκίνα Εδώ: ' : 'Συνέχισε: '}
+                    {nextRecommendedLesson.titleEl}
+                  </span>
+                </span>
+                <span className="shrink-0 bg-[#1b4332] text-amber-300 rounded-xl px-2.5 py-1 text-xs font-black">
+                  Πάμε! ▶
+                </span>
+              </button>
+
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setTab('puzzles')}
-                  className="py-2.5 px-3 rounded-2xl bg-amber-400 text-[#1b4332] font-black text-xs flex items-center justify-center gap-1.5 active:scale-95"
+                  className="py-2.5 px-3 rounded-2xl bg-white/15 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95"
                 >
-                  <Sparkles className="w-4 h-4" /> 5 Γρίφοι Προθέρμανση
+                  <Sparkles className="w-4 h-4 text-amber-300" /> Γρίφοι Προθέρμανση
                 </button>
                 <button
                   type="button"
@@ -223,8 +246,8 @@ export const App: React.FC = () => {
 
             {/* First 4 Weeks Launch Path + Phase 5 */}
             {[
-              { title: '🚀 Πρώτες 4 Εβδομάδες (Βάσεις & Ειδικοί Κανόνες)', lessons: CURRICULUM_LESSONS.filter((l) => l.launchWeek) },
-              { title: '🏆 Φάση 5 — Ματ Διαδρόμου & Φινάλε Βασιλιά', lessons: CURRICULUM_LESSONS.filter((l) => !l.launchWeek) },
+              { title: '🚀 Τα Πρώτα μας Βήματα (Διάβασμα Θέσης & Κανόνες)', lessons: CURRICULUM_LESSONS.filter((l) => l.launchWeek) },
+              { title: '🏆 Επόμενο Επίπεδο — Ματ & Φινάλε Βασιλιά', lessons: CURRICULUM_LESSONS.filter((l) => !l.launchWeek) },
             ].map((group) => (
               <section key={group.title} className="space-y-2.5">
                 <h3 className="text-sm font-black text-[#1b4332] px-1">{group.title}</h3>
@@ -232,6 +255,7 @@ export const App: React.FC = () => {
                   {group.lessons.map((lesson) => {
                     const prog = lessonProgress[lesson.id];
                     const stars = prog?.stars ?? 0;
+                    const isNext = lesson.id === nextRecommendedLesson.id;
                     return (
                       <button
                         key={lesson.id}
@@ -240,22 +264,32 @@ export const App: React.FC = () => {
                           greekAudio.unlock();
                           setActiveLesson(lesson);
                         }}
-                        className="w-full text-left bg-white border-2 border-stone-200 hover:border-emerald-500 rounded-2xl p-3.5 shadow-xs flex items-center gap-3 active:scale-[0.99] transition"
+                        className={`w-full text-left bg-white border-2 border-b-4 rounded-2xl p-3.5 shadow-xs flex items-center gap-3 active:scale-[0.99] transition ${
+                          isNext
+                            ? 'border-amber-400 ring-2 ring-amber-200/70'
+                            : 'border-stone-200 hover:border-emerald-500'
+                        }`}
                       >
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center shrink-0">
+                        <div className={`w-12 h-12 rounded-2xl text-2xl flex items-center justify-center shrink-0 ${
+                          isNext ? 'bg-amber-100' : 'bg-emerald-50'
+                        }`}>
                           {lesson.icon}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                              {lesson.badgeEl}
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                              isNext
+                                ? 'bg-amber-400 text-[#1b4332]'
+                                : 'bg-amber-100 text-amber-900'
+                            }`}>
+                              {isNext ? '▶ Επόμενο • ' : ''}{lesson.badgeEl}
                             </span>
                             <span className="text-[10px] font-bold text-stone-400">
                               ~{lesson.durationMins} λ.
                             </span>
                           </div>
-                          <p className="font-black text-sm text-[#1f2933] mt-0.5">{lesson.titleEl}</p>
-                          <p className="text-xs text-slate-600 font-semibold line-clamp-1">
+                          <p className="font-black text-sm text-[#1e293b] mt-1 leading-snug">{lesson.titleEl}</p>
+                          <p className="text-xs text-slate-600 font-semibold leading-snug mt-0.5">
                             {lesson.subtitleEl}
                           </p>
                         </div>

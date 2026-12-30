@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-30T16:53:40.792Z",
+  "generatedAt": "2026-12-30T17:11:00.065Z",
   "model": "gemini-2.5-flash-tts",
   "voice": "Aoede",
   "format": "audio/mpeg (24kHz mono 40kbps CBR)",
-  "catalogClips": 761,
-  "bundledClips": 761,
-  "totalCharacters": 69978,
-  "totalBytes": 34761597,
-  "totalMB": 33.15
+  "catalogClips": 948,
+  "bundledClips": 948,
+  "totalCharacters": 92686,
+  "totalBytes": 45496476,
+  "totalMB": 43.39
 }

@@ -14,6 +14,7 @@ import {
   STATIC_COACH_LINES,
   TABLETOP_MISSIONS,
 } from './staticCoachLines';
+import { LESSON_STEP_WHY_EL, PUZZLE_THEME_WHY_EL } from './whyExplanations';
 import {
   buildCanonicalSpokenText,
   getStaticAudioId,
@@ -55,13 +56,27 @@ export function collectAllStaticAudioClips(): StaticAudioClipEntry[] {
     }
   };
 
-  // 1. Curriculum lesson scripts, prompts, hints, feedback, quizzes, and star celebrations
+  // 1. Curriculum lesson scripts, prompts, hints, why explanations, help tiers, quizzes, and star celebrations
   for (const lesson of CURRICULUM_LESSONS) {
     for (const step of lesson.steps) {
       register(step.promptEl, 'warm_coach', 'lesson_prompt', step.englishEcho);
       register(step.successEl, 'excited_praise', 'lesson_feedback');
       register(step.wrongMoveFeedbackEl, 'warm_coach', 'lesson_feedback');
       register(step.hintEl, 'warm_coach', 'lesson_hint');
+      register(step.whyEl || LESSON_STEP_WHY_EL[step.id], 'warm_coach', 'lesson_why');
+      const firstUci = step.expectedUcis?.[0];
+      if (step.type === 'move' && firstUci && firstUci.length >= 4) {
+        register(
+          `Κοίτα το φωτισμένο κομμάτι στο ${firstUci.slice(0, 2)}! Πού μπορεί να πάει;`,
+          'warm_coach',
+          'lesson_help'
+        );
+        register(
+          `Δες το πράσινο βέλος: παίξε από το ${firstUci.slice(0, 2)} στο ${firstUci.slice(2, 4)}!`,
+          'warm_coach',
+          'lesson_help'
+        );
+      }
       for (const opt of step.quizOptions ?? []) {
         register(
           opt.feedbackEl,
@@ -87,7 +102,10 @@ export function collectAllStaticAudioClips(): StaticAudioClipEntry[] {
     register(prompt.sampleEl, 'warm_coach', 'parent_prompt');
   }
 
-  // 3. Curated puzzles (prompts, Tier 1/2/3 hints, explanations)
+  // 3. Curated puzzles (prompts, Tier 1/2/3 hints, explanations, and theme Why explanations)
+  for (const whyText of Object.values(PUZZLE_THEME_WHY_EL)) {
+    register(whyText, 'warm_coach', 'puzzle_why');
+  }
   for (const puzzle of CURATED_PUZZLES) {
     register(puzzle.promptEl, 'warm_coach', 'puzzle_prompt');
     register(puzzle.hint1QuestionEl, 'warm_coach', 'puzzle_hint');
@@ -100,6 +118,11 @@ export function collectAllStaticAudioClips(): StaticAudioClipEntry[] {
     for (let i = 0; i < puzzle.solutionUcis.length; i += 2) {
       const move = puzzle.solutionUcis[i];
       if (!move || move.length < 4) continue;
+      register(
+        `Κοίτα το φωτισμένο κομμάτι στο ${move.slice(0, 2)}! Πού μπορεί να πάει;`,
+        'warm_coach',
+        'puzzle_hint'
+      );
       register(
         `Δες το πράσινο βέλος: παίξε από το ${move.slice(0, 2)} στο ${move.slice(2, 4)}!`,
         'warm_coach',
@@ -188,6 +211,7 @@ export function collectAllStaticAudioClips(): StaticAudioClipEntry[] {
     [STATIC_COACH_LINES.cdcDevelopmentPraise, 'excited_praise', 'arena_praise'],
     [STATIC_COACH_LINES.cdcCenterPraise, 'excited_praise', 'arena_praise'],
     [STATIC_COACH_LINES.arenaBlunderAllSafe, 'warm_coach', 'arena_feedback'],
+    [STATIC_COACH_LINES.arenaHelpBalanced, 'warm_coach', 'arena_feedback'],
     [STATIC_COACH_LINES.arenaBoardFlip, 'warm_coach', 'arena_feedback'],
     [STATIC_COACH_LINES.detectiveNoBlunders, 'warm_coach', 'detective'],
     [STATIC_COACH_LINES.detectiveSolvedPraise, 'excited_praise', 'detective'],
