@@ -11,3 +11,6 @@ coverage/
 .gemini/
 .android/
 .gradle/
+public/
+scripts/
+yiango/

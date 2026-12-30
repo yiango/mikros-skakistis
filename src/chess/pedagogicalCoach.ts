@@ -11,6 +11,7 @@ import {
 import { attacks, between, ray } from 'chessops/attacks';
 import { parseFen } from 'chessops/fen';
 import { PIECE_VALUES, loadChessPosition } from './boardEngine';
+import { STATIC_COACH_LINES } from '../data/staticCoachLines';
 
 export interface AttackerInfo {
   square: string;
@@ -311,29 +312,27 @@ export function evaluateOpeningCdc(
     const movedPiece = toSq !== undefined ? pos.board.get(toSq) : undefined;
 
     if (movedPiece?.role === 'queen' && minorsDeveloped < 2 && moveNumber <= 5) {
-      warningEl =
-        'Πρόσεξε! Η Βασίλισσα βγήκε πολύ νωρίς μόνη της. Θυμήσου το C-D-C: πρώτα ανάπτυξε Ίππους και Αξιωματικούς!';
+      warningEl = STATIC_COACH_LINES.cdcEarlyQueenWarning;
     } else if (
       movedPiece?.role === 'pawn' &&
       (lastMoveTo.startsWith('a') || lastMoveTo.startsWith('h')) &&
       moveNumber <= 6
     ) {
-      warningEl =
-        'Τα ακριανά πιόνια δεν βοηθούν το κέντρο στην αρχή! Προτίμησε κέντρο, Ίππους, Αξιωματικούς και Ροκέ.';
+      warningEl = STATIC_COACH_LINES.cdcEdgePawnWarning;
     } else if (
       movedPiece?.role === 'king' &&
       lastMoveFrom &&
       Math.abs(squareFile(parseSquare(lastMoveTo)!) - squareFile(parseSquare(lastMoveFrom)!)) === 2
     ) {
-      praiseEl = 'Μπράβο! Έκανες γρήγορο Ροκέ — ο Βασιλιάς σου είναι ασφαλής!';
+      praiseEl = STATIC_COACH_LINES.cdcCastlingPraise;
     } else if (
       (movedPiece?.role === 'knight' || movedPiece?.role === 'bishop') &&
       lastMoveFrom &&
       squareRank(parseSquare(lastMoveFrom)!) === homeRank
     ) {
-      praiseEl = 'Τέλεια ανάπτυξη! Ένα ακόμα ελαφρύ κομμάτι μπήκε στη μάχη!';
+      praiseEl = STATIC_COACH_LINES.cdcDevelopmentPraise;
     } else if (movedPiece?.role === 'pawn' && ['e4', 'd4', 'e5', 'd5'].includes(lastMoveTo)) {
-      praiseEl = 'Μπράβο! Κατέλαβες το κέντρο της σκακιέρας!';
+      praiseEl = STATIC_COACH_LINES.cdcCenterPraise;
     }
   }
 
@@ -381,14 +380,11 @@ export function analyzeKqBoxMethod(fen: string, attackerColor: Color = 'white'):
   const onEdge = kf === 0 || kf === 7 || kr === 0 || kr === 7;
   const kingsDist = Math.max(Math.abs(squareFile(akSq) - kf), Math.abs(squareRank(akSq) - kr));
 
-  let coachingHintEl =
-    'Μίκρυνε το κουτί βάζοντας τη Βασίλισσα σε απόσταση Ίππου (σχήμα Γ) από τον Βασιλιά — χωρίς Σαχ!';
+  let coachingHintEl: string = STATIC_COACH_LINES.kqBoxShrink;
   if (onEdge && kingsDist > 2) {
-    coachingHintEl =
-      'ΣΤΟΠ Η ΒΑΣΙΛΙΣΣΑ! Ο αντίπαλος Βασιλιάς ακούμπησε την άκρη. Μην ξανακουνήσεις τη Βασίλισσα για να μην κάνεις Πατ — φέρε τώρα τον δικό σου Βασιλιά κοντά!';
+    coachingHintEl = STATIC_COACH_LINES.kqBoxStopRule;
   } else if (onEdge && kingsDist <= 2) {
-    coachingHintEl =
-      'Ο Βασιλιάς σου έφτασε! Τώρα δώσε το «Φιλί του Ματ» με τη Βασίλισσα ακριβώς μπροστά του, προστατευμένη από τον Βασιλιά σου!';
+    coachingHintEl = STATIC_COACH_LINES.kqBoxKissMate;
   }
 
   return {

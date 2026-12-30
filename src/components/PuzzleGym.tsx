@@ -16,6 +16,7 @@ import {
   getLegalDestsMap,
   loadChessPosition,
 } from '../chess/boardEngine';
+import { STATIC_COACH_LINES } from '../data/staticCoachLines';
 import { useFamilyStore } from '../store/useFamilyStore';
 
 export const PuzzleGym: React.FC = () => {
@@ -78,9 +79,7 @@ export const PuzzleGym: React.FC = () => {
     setSolved(false);
     setMood('coach');
     const intro =
-      selectedTheme === 'mixed'
-        ? 'Λειτουργία Ντετέκτιβ χωρίς ετικέτα! Κάνε CCT (Σαχ, Κοψίματα, Απειλές) και βρες την καλύτερη κίνηση!'
-        : puzzle.promptEl;
+      selectedTheme === 'mixed' ? STATIC_COACH_LINES.puzzleMixedIntro : puzzle.promptEl;
     speak(intro);
   }, [puzzle.id, selectedTheme]);
 
@@ -122,7 +121,7 @@ export const PuzzleGym: React.FC = () => {
             setFen(rRes.fen);
             setLastMove([replyUci.slice(0, 2), replyUci.slice(2, 4)]);
             setPlyIdx(nextPly + 1);
-            speak('Ωραία πρώτη κίνηση! Τώρα βρες τη συνέχεια!');
+            speak(STATIC_COACH_LINES.puzzleNextMove);
           }
         }, 420);
       }
@@ -130,7 +129,7 @@ export const PuzzleGym: React.FC = () => {
       greekAudio.playSfx('gentle_nudge');
       setUsedHintOrMissed(true);
       setMood('think');
-      speak('Κοντά έπεσες! Θυμήσου το CCT: έλεγξε πρώτα όλα τα Σαχ και μετά τα Κοψίματα!', {
+      speak(STATIC_COACH_LINES.puzzleWrongNudge, {
         audioKey: 'try_again',
       });
     }

@@ -25,6 +25,7 @@ import {
 import { chooseBotMove } from '../chess/humanBot';
 import { evaluateOpeningCdc, findHangingPieces } from '../chess/pedagogicalCoach';
 import { analyzeGameForDetective } from '../chess/detectiveAnalyzer';
+import { STATIC_COACH_LINES } from '../data/staticCoachLines';
 import {
   ODDS_TIER_LABELS,
   useFamilyStore,
@@ -63,9 +64,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
   const [blunderCheckPassed, setBlunderCheckPassed] = useState(!profile.blunderCheckGate);
   const [showDangerPulse, setShowDangerPulse] = useState(false);
 
-  const [coachMsg, setCoachMsg] = useState(
-    'Καλή παρτίδα! Θυμήσου πριν παίξεις: «Τι μπορώ να κόψω, και τι μπορεί να με κόψει;»'
-  );
+  const [coachMsg, setCoachMsg] = useState<string>(STATIC_COACH_LINES.arenaInitialPrompt);
   const [mood, setMood] = useState<'coach' | 'celebrate' | 'calm' | 'think'>('coach');
   const [outcome, setOutcome] = useState<'win' | 'loss' | 'draw' | null>(null);
   const [savedGame, setSavedGame] = useState<SavedGameRecord | null>(null);
@@ -120,9 +119,9 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
     setMood('coach');
     speak(
       nextMode === 'terrible_opening'
-        ? 'Πάμε το παιχνίδι του «Απαίσιου Ανοίγματος»! Θα σπάσω όλους τους κανόνες C-D-C — τιμώρησέ με με γρήγορη ανάπτυξη και Ροκέ!'
+        ? STATIC_COACH_LINES.arenaTerribleOpeningIntro
         : nextMode === 'pass_and_play'
-          ? 'Παρτίδα Δίπλα-Δίπλα! Παίζετε μαζί στην ίδια σκακιέρα. Καλή παρτίδα!'
+          ? STATIC_COACH_LINES.arenaPassAndPlayIntro
           : `Καλή παρτίδα! ${ODDS_TIER_LABELS[profile.oddsLadderTier].el}. Πριν κινήσεις, κάνε τον Έλεγχο: τι μπορεί να με κόψει;`
     );
   };
@@ -151,20 +150,17 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
     if (result === 'win') {
       greekAudio.playSfx('success');
       setMood('celebrate');
-      speak('ΜΠΡΑΒΟ! Καθαρή, δίκαιη νίκη! Καλή παρτίδα!', {
+      speak(STATIC_COACH_LINES.arenaWin, {
         style: 'excited_praise',
         audioKey: 'praise_mate',
       });
     } else if (result === 'loss') {
       setMood('calm');
       // 10-Minute Cool-Down Empathy Rule (Doc Section 8)
-      speak(
-        'Καλή παρτίδα! Και οι Παγκόσμιοι Πρωταθλητές χάνουν παρτίδες. Πάρε μια βαθιά ανάσα, πιες λίγο νερό, και αργότερα θα δούμε μαζί σαν Ντετέκτιβ μία έξυπνη ιδέα!',
-        { style: 'calm_empathy', audioKey: 'loss_empathy' }
-      );
+      speak(STATIC_COACH_LINES.arenaLoss, { style: 'calm_empathy', audioKey: 'loss_empathy' });
     } else {
       setMood('calm');
-      speak('Ισοπαλία! Καλή παρτίδα με ωραία μάχη!', { style: 'calm_empathy' });
+      speak(STATIC_COACH_LINES.arenaDraw, { style: 'calm_empathy' });
     }
 
     const saved = await saveCompletedGame({
@@ -219,12 +215,12 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
     const cdc = evaluateOpeningCdc(res.fen, orientation, from, to, moveNum);
     if (mission.id === 'castle10' && cdc.hasCastled && moveNum <= 10 && !missionDone) {
       setMissionDone(true);
-      speak('ΜΥΣΤΙΚΗ ΑΠΟΣΤΟΛΗ ΕΠΙΤΕΥΧΘΗΚΕ! Έκανες Ροκέ πριν τη 10η κίνηση!', {
+      speak(STATIC_COACH_LINES.arenaMissionCastle, {
         style: 'excited_praise',
       });
     } else if (mission.id === 'center' && cdc.centerControlled && cdc.minorsDeveloped >= 2 && !missionDone) {
       setMissionDone(true);
-      speak('ΜΥΣΤΙΚΗ ΑΠΟΣΤΟΛΗ ΕΠΙΤΕΥΧΘΗΚΕ! Έλεγχος κέντρου και γρήγορη ανάπτυξη!', {
+      speak(STATIC_COACH_LINES.arenaMissionCenter, {
         style: 'excited_praise',
       });
     } else if (cdc.warningEl && mode !== 'pass_and_play') {
@@ -389,7 +385,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
                 `Μπράβο που έλεγξες! Πρόσεξε στο ${hanging.join(', ')} — κάποιο κομμάτι σου απειλείται! Τώρα παίξε έξυπνα!`
               );
             } else {
-              speak('Έλεγχος έτοιμος! Όλα σου τα κομμάτια είναι ασφαλή. Τώρα κάνε την κίνησή σου!');
+              speak(STATIC_COACH_LINES.arenaBlunderAllSafe);
             }
           }}
           className="w-full py-3.5 px-4 rounded-2xl bg-amber-400 text-[#1b4332] font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
@@ -407,7 +403,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
             const nextOrient = orientation === 'white' ? 'black' : 'white';
             setOrientation(nextOrient);
             setBlunderCheckPassed(true);
-            speak('Γυρίσαμε τη σκακιέρα 180 μοίρες! Τώρα εξασκείς τη μετατροπή της νίκης!');
+            speak(STATIC_COACH_LINES.arenaBoardFlip);
           }}
           className="w-full py-2.5 px-3 rounded-2xl bg-sky-100 border border-sky-300 text-sky-950 font-extrabold text-xs flex items-center justify-center gap-2"
         >

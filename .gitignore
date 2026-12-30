@@ -19,3 +19,6 @@ bun.lock
 .local/
 .npm/
 .bun/
+.gitconfig
+.sudo_as_admin_successful
+yiango/

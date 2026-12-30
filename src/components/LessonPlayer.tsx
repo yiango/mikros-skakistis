@@ -13,6 +13,7 @@ import {
 } from '../chess/boardEngine';
 import { chooseBotMove } from '../chess/humanBot';
 import { analyzeKqBoxMethod } from '../chess/pedagogicalCoach';
+import { STATIC_COACH_LINES } from '../data/staticCoachLines';
 import { useFamilyStore } from '../store/useFamilyStore';
 
 interface LessonPlayerProps {
@@ -117,7 +118,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         if (res.isEnPassant) setPaperDotVisible(false);
         setStepSolved(true);
         setMood('celebrate');
-        speakCoach(step.successEl || 'Μπράβο! Πολύ σωστή κίνηση!', {
+        speakCoach(step.successEl || STATIC_COACH_LINES.lessonDefaultSuccess, {
           style: 'excited_praise',
           audioKey: 'praise_great',
         });
@@ -125,11 +126,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         greekAudio.playSfx('gentle_nudge');
         setMistakes((m) => m + 1);
         setMood('think');
-        speakCoach(
-          step.wrongMoveFeedbackEl ||
-            'Καλή προσπάθεια! Κοίτα ξανά τη σκακιέρα και δοκίμασε άλλη κίνηση.',
-          { audioKey: 'try_again' }
-        );
+        speakCoach(step.wrongMoveFeedbackEl || STATIC_COACH_LINES.lessonDefaultWrong, {
+          audioKey: 'try_again',
+        });
       }
       return;
     }
@@ -143,7 +142,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         greekAudio.playSfx('success');
         setStepSolved(true);
         setMood('celebrate');
-        speakCoach('ΡΟΥΑ ΜΑΤ! Τα κατάφερες τέλεια! Κέρδισες το φινάλε!', {
+        speakCoach(STATIC_COACH_LINES.lessonDrillMate, {
           style: 'excited_praise',
           audioKey: 'praise_mate',
         });
@@ -154,10 +153,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         greekAudio.playSfx('gentle_nudge');
         setMistakes((m) => m + 1);
         setMood('calm');
-        speakCoach(
-          'Ώπα! Έγινε Πατ (Ισοπαλία)! Θυμήσου τον Κανόνα ΣΤΟΠ για να μην κλείνεις τον Βασιλιά χωρίς Σαχ. Πάτα «Δοκίμασε ξανά»!',
-          { style: 'calm_empathy' }
-        );
+        speakCoach(STATIC_COACH_LINES.lessonDrillStalemate, { style: 'calm_empathy' });
         return;
       }
 
@@ -307,9 +303,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
         onMove={handleMove}
         onKingFirstWarning={() => {
           greekAudio.playSfx('gentle_nudge');
-          speakCoach(
-            'Στους επίσημους αγώνες FIDE αγγίζουμε ΠΡΩΤΑ τον Βασιλιά με ένα χέρι και μετά τον Πύργο! Πάτα πρώτα τον Βασιλιά!'
-          );
+          speakCoach(STATIC_COACH_LINES.lessonFideKingFirst);
         }}
       />
 
@@ -373,7 +367,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onExit }) =>
               setFen(step.fen);
               setLastMove(undefined);
               setPaperDotVisible(Boolean(step.overlays?.paperDotSquare));
-              speakCoach(step.promptEl);
+              speakCoach(step.promptEl, {
+                audioKey: step.audioKey,
+                englishEcho: step.englishEcho,
+              });
             }}
             className="h-12 px-4 rounded-2xl bg-white border border-stone-200 text-stone-700 font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95"
           >

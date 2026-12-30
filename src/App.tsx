@@ -21,7 +21,8 @@ import { DetectiveHub } from './components/DetectiveHub';
 import { GlossaryView } from './components/GlossaryView';
 import { ParentHub } from './components/ParentHub';
 import { useFamilyStore } from './store/useFamilyStore';
-import { greekAudio } from './audio/greekAudioEngine';
+import { greekAudio, warmBackendService } from './audio/greekAudioEngine';
+import { REFLECTION_OPTIONS } from './data/staticCoachLines';
 import { getStandaloneBrowserUrl } from './firebase';
 
 type MainTab = 'home' | 'play' | 'puzzles' | 'detective' | 'parent';
@@ -47,6 +48,7 @@ export const App: React.FC = () => {
   const [proudPick, setProudPick] = useState<string | null>(null);
 
   useEffect(() => {
+    warmBackendService();
     const unsub = initAuthAndSync();
     return unsub;
   }, [initAuthAndSync]);
@@ -337,11 +339,7 @@ export const App: React.FC = () => {
               Έπαιξες με φανταστική συγκέντρωση για {minsElapsed} λεπτά! Ποια στιγμή σε έκανε πιο περήφανο σήμερα;
             </p>
             <div className="space-y-1.5">
-              {[
-                'Έλεγξα τις απειλές πριν παίξω!',
-                'Βρήκα ένα έξυπνο Πιρούνι ή Ματ!',
-                'Έμεινα ήρεμος ακόμα κι όταν δυσκολεύτηκα!',
-              ].map((opt) => (
+              {REFLECTION_OPTIONS.map((opt) => (
                 <button
                   key={opt}
                   type="button"

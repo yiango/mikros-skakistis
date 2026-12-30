@@ -22,17 +22,10 @@ import {
   type TimeControlOption,
 } from '../store/useFamilyStore';
 import { PARENT_VOICE_PROMPTS, speakableSquareEl } from '../data/glossary';
+import { STATIC_COACH_LINES, TABLETOP_MISSIONS } from '../data/staticCoachLines';
 import { greekAudio } from '../audio/greekAudioEngine';
 import { localMediaDb } from '../db/localMediaDb';
 import { getStandaloneBrowserUrl } from '../firebase';
-
-const TABLETOP_MISSIONS = [
-  'Κάνε Ροκέ μέχρι τη 10η κίνηση!',
-  'Κάτσε στα χέρια σου: μηδέν αφύλακτα κομμάτια σε όλη την παρτίδα!',
-  'Φέρε και τους δύο Ίππους και τους δύο Αξιωματικούς έξω πριν κουνήσεις τη Βασίλισσα!',
-  'Κέρδισε πρώτος 1 κεντρικό πιόνι (e4/d4/e5/d5)!',
-  'Άνοιξε «παράθυρο» (h3 ή h6) αφού κάνεις Ροκέ!',
-];
 
 export const ParentHub: React.FC = () => {
   const user = useFamilyStore((s) => s.user);
@@ -59,7 +52,7 @@ export const ParentHub: React.FC = () => {
   const chunksRef = useRef<Blob[]>([]);
 
   // Tabletop Companion state (Clock Demystifier + Coordinate Caller + Mission Dealer)
-  const [tabletopMission, setTabletopMission] = useState(TABLETOP_MISSIONS[0]);
+  const [tabletopMission, setTabletopMission] = useState<string>(TABLETOP_MISSIONS[0]);
   const [calledCoord, setCalledCoord] = useState<string>('e4');
   const [clockRunning, setClockRunning] = useState<'white' | 'black' | null>(null);
   const [clockW, setClockW] = useState(900); // 15+10 default
@@ -269,8 +262,7 @@ export const ParentHub: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  const sample = `Ίππος στο ${speakableSquareEl('f3', profile.coordinateVoiceMode)}, στόχος το ${speakableSquareEl('e5', profile.coordinateVoiceMode)}!`;
-                  void greekAudio.speak(sample, {
+                  void greekAudio.speak(STATIC_COACH_LINES.parentCoordSample, {
                     coordinateMode: profile.coordinateVoiceMode,
                     speechRate: profile.speechRate,
                   });

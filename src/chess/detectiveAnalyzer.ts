@@ -1,6 +1,7 @@
 import { STARTING_FEN, applyUciMove, loadChessPosition } from './boardEngine';
 import { findHangingPieces, detectMoveMotif } from './pedagogicalCoach';
 import { silentEvaluatePosition } from './humanBot';
+import { STATIC_COACH_LINES } from '../data/staticCoachLines';
 
 export interface CriticalMoment {
   ply: number;
@@ -105,8 +106,8 @@ export function analyzeGameForDetective(
         dropCp: Math.max(dropCp, leftMovedPieceHanging ? 300 : 280),
         motifTag,
         questionEl: leftMovedPieceHanging
-          ? 'Ώρα για Ντετέκτιβ! Πριν παίξεις εδώ, ξέχασες ένα εχθρικό κομμάτι που φύλαγε το τετράγωνο. Μπορείς να βρεις μια πιο ασφαλή κίνηση;'
-          : 'Εδώ η παρτίδα έγινε δύσκολη! Τι απειλούσε ο αντίπαλος σε αυτή τη θέση; Δοκίμασε μια καλύτερη άμυνα!',
+          ? STATIC_COACH_LINES.detectiveHangingQuestion
+          : STATIC_COACH_LINES.detectiveThreatQuestion,
         hintEl:
           'Θυμήσου τον Έλεγχο πριν παίξεις: «Τι μπορεί να με κόψει;» και τα 5 όπλα άμυνας PC-MIC!',
       });

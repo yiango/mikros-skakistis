@@ -195,7 +195,8 @@ async function synthesizeWithGemini(rawText, style) {
     process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-tts',
     'gemini-2.5-flash-preview-tts',
   ];
-  const prompt = `${STYLE_DIRECTIONS[style]}\n"${rawText}"`;
+  const ttsSafeText = rawText.replace(/γάμα/gi, 'γάμμα');
+  const prompt = `${STYLE_DIRECTIONS[style]}\n"${ttsSafeText}"`;
 
   for (const model of candidateModels) {
     try {
@@ -336,6 +337,8 @@ if (fs.existsSync(distDir)) {
       setHeaders(res, filePath) {
         if (filePath.endsWith('sw.js') || filePath.endsWith('index.html')) {
           res.setHeader('Cache-Control', 'no-cache');
+        } else if (filePath.includes(`${path.sep}audio${path.sep}`) || filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         }
       },
     })

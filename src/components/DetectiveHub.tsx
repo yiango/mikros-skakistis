@@ -6,6 +6,7 @@ import { CoachBanner } from './CoachBanner';
 import { greekAudio } from '../audio/greekAudioEngine';
 import { applyStandardMove, getLegalDestsMap, loadChessPosition } from '../chess/boardEngine';
 import { findHangingPieces } from '../chess/pedagogicalCoach';
+import { STATIC_COACH_LINES } from '../data/staticCoachLines';
 import { useFamilyStore, type SavedGameRecord } from '../store/useFamilyStore';
 
 interface DetectiveHubProps {
@@ -47,9 +48,7 @@ export const DetectiveHub: React.FC<DetectiveHubProps> = ({ initialGameId }) => 
     setSolvedCurrentMoment(false);
     setOverrideCooldown(false);
     setJournalDraft(g.journalTakeawayEl || '');
-    const firstQ =
-      g.criticalMoments[0]?.questionEl ||
-      'Δεν βρέθηκαν μεγάλα λάθη! Γράψε μία σύντομη πρόταση για το Ημερολόγιο Σκακιού σου!';
+    const firstQ = g.criticalMoments[0]?.questionEl || STATIC_COACH_LINES.detectiveNoBlunders;
     setCoachMsg(firstQ);
     void greekAudio.speak(firstQ, {
       coordinateMode: profile.coordinateVoiceMode,
@@ -109,14 +108,12 @@ export const DetectiveHub: React.FC<DetectiveHubProps> = ({ initialGameId }) => 
       if (res.uci !== moment.playedUci && !hanging.includes(to)) {
         greekAudio.playSfx('success');
         setSolvedCurrentMoment(true);
-        const praise =
-          'Μπράβο Ντετέκτιβ! Βρήκες μια πολύ πιο ασφαλή κίνηση χωρίς να αφήσεις κομμάτι αφύλακτο!';
+        const praise = STATIC_COACH_LINES.detectiveSolvedPraise;
         setCoachMsg(praise);
         void greekAudio.speak(praise, { style: 'excited_praise', audioKey: 'praise_great' });
       } else {
         greekAudio.playSfx('gentle_nudge');
-        const nudge =
-          'Κοίτα ξανά! Αυτή η κίνηση αφήνει ακόμα κίνδυνο. Δοκίμασε μια κίνηση που φυλάει όλα τα κομμάτια σου!';
+        const nudge = STATIC_COACH_LINES.detectiveTryAgain;
         setCoachMsg(nudge);
         void greekAudio.speak(nudge);
       }

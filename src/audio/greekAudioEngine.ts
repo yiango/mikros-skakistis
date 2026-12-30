@@ -1,8 +1,12 @@
 import { localMediaDb } from '../db/localMediaDb';
+import type { CoordinateVoiceMode } from '../data/glossary';
 import {
-  normalizeGreekSpeechText,
-  type CoordinateVoiceMode,
-} from '../data/glossary';
+  buildCanonicalSpokenText,
+  buildTtsCacheKey,
+  getStaticAudioId,
+  type SpeechStyle,
+} from './phraseHash';
+import staticAudioIds from './staticAudioIds.json';
 
 export type SoundEffect =
   | 'move'
@@ -18,13 +22,65 @@ export interface SpeakOptions {
   bilingualEcho?: boolean;
   coordinateMode?: CoordinateVoiceMode;
   speechRate?: number;
-  style?: 'warm_coach' | 'excited_praise' | 'calm_empathy';
+  style?: SpeechStyle;
+}
+
+export const TTS_FETCH_TIMEOUT_MS = 20_000;
+const STATIC_AUDIO_ID_SET = new Set<string>(staticAudioIds as string[]);
+const STATIC_BLOB_CACHE_MAX = 80;
+
+function getConfiguredApiBase(): string {
+  return (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
 }
 
 export function resolveTtsEndpoint(): string {
-  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+  const configured = getConfiguredApiBase();
   if (configured) return `${configured}/api/tts`;
   return '/api/tts';
+}
+
+export function resolveHealthEndpoint(): string {
+  const configured = getConfiguredApiBase();
+  if (configured) return `${configured}/api/health`;
+  return '/api/health';
+}
+
+export function resolveStaticAudioUrl(style: SpeechStyle, spokenText: string): string | null {
+  const id = getStaticAudioId(style, spokenText);
+  if (!STATIC_AUDIO_ID_SET.has(id)) return null;
+  return `/audio/${id}.mp3`;
+}
+
+export function hasStaticAudio(text: string, options: SpeakOptions = {}): boolean {
+  const style = options.style ?? 'warm_coach';
+  const spokenText = buildCanonicalSpokenText(text, {
+    englishEcho: options.englishEcho,
+    bilingualEcho: options.bilingualEcho,
+    coordinateMode: options.coordinateMode,
+  });
+  return resolveStaticAudioUrl(style, spokenText) !== null;
+}
+
+let backendWarmStarted = false;
+
+/**
+ * Fires a single lightweight GET /api/health ping when the app opens so Cloud Run
+ * warms up before any uncached dynamic TTS phrase is needed (keeps min-instances=0).
+ */
+export function warmBackendService(): void {
+  if (backendWarmStarted || typeof window === 'undefined' || typeof fetch !== 'function') {
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
+  backendWarmStarted = true;
+  fetch(resolveHealthEndpoint(), {
+    method: 'GET',
+    cache: 'no-store',
+  }).catch(() => {
+    // Silent best-effort warmup; offline or transient errors must never disrupt UI
+  });
 }
 
 class GreekAudioEngine {
@@ -37,6 +93,7 @@ class GreekAudioEngine {
   private lastOptions: SpeakOptions = {};
   private speakingListeners = new Set<(speaking: boolean) => void>();
   private inFlightFetches = new Map<string, Promise<Blob | null>>();
+  private staticBlobCache = new Map<string, Blob>();
 
   public onSpeakingChange(cb: (speaking: boolean) => void): () => void {
     this.speakingListeners.add(cb);
@@ -172,6 +229,42 @@ class GreekAudioEngine {
     }
   }
 
+  private rememberStaticBlob(url: string, blob: Blob): void {
+    if (this.staticBlobCache.size >= STATIC_BLOB_CACHE_MAX) {
+      const oldest = this.staticBlobCache.keys().next().value;
+      if (oldest) this.staticBlobCache.delete(oldest);
+    }
+    this.staticBlobCache.set(url, blob);
+  }
+
+  private async fetchStaticAudioBlob(url: string): Promise<Blob | null> {
+    const memHit = this.staticBlobCache.get(url);
+    if (memHit) return memHit;
+
+    const existing = this.inFlightFetches.get(`static:${url}`);
+    if (existing) return existing;
+
+    const promise = (async () => {
+      try {
+        const resp = await fetch(url, { method: 'GET' });
+        if (!resp.ok) return null;
+        const contentType = resp.headers.get('content-type') || 'audio/mpeg';
+        if (!contentType.startsWith('audio/')) return null;
+        const blob = await resp.blob();
+        if (blob.size <= 100) return null;
+        this.rememberStaticBlob(url, blob);
+        return blob;
+      } catch {
+        return null;
+      } finally {
+        this.inFlightFetches.delete(`static:${url}`);
+      }
+    })();
+
+    this.inFlightFetches.set(`static:${url}`, promise);
+    return promise;
+  }
+
   private async fetchAndCacheTts(
     cacheKey: string,
     spokenText: string,
@@ -181,16 +274,16 @@ class GreekAudioEngine {
     if (existing) return existing;
 
     const promise = (async () => {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
+        timeout = setTimeout(() => controller.abort(), TTS_FETCH_TIMEOUT_MS);
         const resp = await fetch(resolveTtsEndpoint(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: spokenText, style }),
           signal: controller.signal,
         });
-        clearTimeout(timeout);
 
         if (!resp.ok) return null;
         const contentType = resp.headers.get('content-type') || 'audio/wav';
@@ -212,6 +305,7 @@ class GreekAudioEngine {
       } catch {
         return null;
       } finally {
+        if (timeout !== undefined) clearTimeout(timeout);
         this.inFlightFetches.delete(cacheKey);
       }
     })();
@@ -231,9 +325,9 @@ class GreekAudioEngine {
 
     const coordMode = options.coordinateMode ?? 'en_letter';
     const rate = options.speechRate ?? 1.0;
-    const style = options.style ?? 'warm_coach';
+    const style: SpeechStyle = options.style ?? 'warm_coach';
 
-    // Tier 2: Check local Parent Voice Studio override first!
+    // Tier 0: Check local Parent Voice Studio override first!
     if (options.audioKey) {
       try {
         const parentClip = await localMediaDb.parentVoices.get(options.audioKey);
@@ -242,19 +336,30 @@ class GreekAudioEngine {
           return;
         }
       } catch {
-        // Continue to Tier 1
+        // Continue to static bundle
       }
     }
 
-    const spokenText = normalizeGreekSpeechText(
-      options.bilingualEcho && options.englishEcho
-        ? `${text} (${options.englishEcho})`
-        : text,
-      coordMode
-    ).replace(/\s+/g, ' ');
+    const spokenText = buildCanonicalSpokenText(text, {
+      englishEcho: options.englishEcho,
+      bilingualEcho: options.bilingualEcho,
+      coordinateMode: coordMode,
+    });
 
-    // Tier 1: Local persistent IndexedDB cache (0 network calls & 0 billing on every replay!)
-    const cacheKey = `v1:${style}:${spokenText}`;
+    // Tier 1: Pre-generated static audio shipped in the bundle (/audio/<id>.mp3)
+    // Played BEFORE any /api/tts call — consistent Gemini voice, zero billing, cached by SW!
+    const staticUrl = resolveStaticAudioUrl(style, spokenText);
+    if (staticUrl) {
+      const staticBlob = await this.fetchStaticAudioBlob(staticUrl);
+      if (staticBlob && token === this.activeToken) {
+        await this.playBlob(staticBlob, rate, token);
+        return;
+      }
+      if (token !== this.activeToken) return;
+    }
+
+    // Tier 2: Local persistent IndexedDB cache (0 network calls & 0 billing on every replay!)
+    const cacheKey = buildTtsCacheKey(style, spokenText);
     try {
       const cached = await localMediaDb.ttsCache.get(cacheKey);
       if (cached && token === this.activeToken) {
@@ -262,9 +367,10 @@ class GreekAudioEngine {
         return;
       }
     } catch {
-      // Proceed to fetch
+      // Proceed to live /api/tts
     }
 
+    // Tier 3: Live /api/tts for uncached dynamic phrases (20s abort timeout)
     if (typeof navigator !== 'undefined' && navigator.onLine !== false) {
       const blob = await this.fetchAndCacheTts(cacheKey, spokenText, style);
       if (blob && token === this.activeToken) {
@@ -273,7 +379,7 @@ class GreekAudioEngine {
       }
     }
 
-    // Tier 3: Instant offline browser Web Speech API fallback (el-GR)
+    // Tier 4: Last-resort offline browser Web Speech API fallback (el-GR)
     if (token === this.activeToken) {
       this.speakWebSpeech(spokenText, rate, token);
     }

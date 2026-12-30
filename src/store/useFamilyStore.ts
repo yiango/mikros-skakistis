@@ -20,8 +20,13 @@ import {
 } from '../firebase';
 import type { CoordinateVoiceMode } from '../data/glossary';
 import type { CriticalMoment } from '../chess/detectiveAnalyzer';
+import {
+  ODDS_LADDER_ORDER,
+  ODDS_TIER_LABELS,
+  type OddsLadderTier,
+} from '../data/staticCoachLines';
 
-export type OddsLadderTier = 'minus_QR' | 'minus_Q' | 'minus_R' | 'minus_minor' | 'even';
+export { ODDS_LADDER_ORDER, ODDS_TIER_LABELS, type OddsLadderTier };
 export type TimeControlOption = 'untimed' | '15+10' | '10+5';
 export type InputModeOption = 'tap' | 'tap_and_drag';
 
@@ -81,22 +86,6 @@ export interface SavedGameRecord {
   criticalMoments: CriticalMoment[];
   reviewed: boolean;
 }
-
-export const ODDS_LADDER_ORDER: OddsLadderTier[] = [
-  'minus_QR',
-  'minus_Q',
-  'minus_R',
-  'minus_minor',
-  'even',
-];
-
-export const ODDS_TIER_LABELS: Record<OddsLadderTier, { el: string; en: string }> = {
-  minus_QR: { el: 'Επίπεδο 1 (−Βασίλισσα & Πύργος)', en: 'Down Q + R' },
-  minus_Q: { el: 'Επίπεδο 2 (−Βασίλισσα)', en: 'Down Queen' },
-  minus_R: { el: 'Επίπεδο 3 (−Πύργος)', en: 'Down Rook' },
-  minus_minor: { el: 'Επίπεδο 4 (−Ίππος)', en: 'Down Knight' },
-  even: { el: 'Επίπεδο 5 (Πλήρης Σκακιέρα!)', en: 'Full Board' },
-};
 
 function todayKey(): string {
   return new Date().toISOString().slice(0, 10);
