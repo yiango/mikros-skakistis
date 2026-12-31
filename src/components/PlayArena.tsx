@@ -450,7 +450,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
             ) : outcome === 'win' ? (
               <>🏆 Συγχαρητήρια! Καλή Παρτίδα!</>
             ) : (
-              <>🤝 Ισοπαλία — Καλή Παρτίδα!</>
+              <>🤝 Draw — Καλή Παρτίδα!</>
             )}
           </div>
           <p className="text-xs font-bold text-slate-700 leading-relaxed">
