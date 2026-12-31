@@ -173,7 +173,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         promptEl:
           'Τέλεια, έμαθες πώς διαβάζουμε τη σκακιέρα! Ποιες είναι οι 3 ερωτήσεις που κάνουμε ΠΑΝΤΑ πριν αγγίξουμε ένα κομμάτι;',
         whyEl:
-          'Γιατί λειτουργούν αυτές οι 3 ερωτήσεις σε κάθε παρτίδα; Γιατί έτσι δεν χάνεις κομμάτια από βιασύνη και βλέπεις αμέσως τα δωρεάν κομμάτια και τα Ματ!',
+          'Γιατί λειτουργούν αυτές οι 3 ερωτήσεις σε κάθε παρτίδα; Γιατί έτσι δεν χάνεις κομμάτια από βιασύνη και βλέπεις αμέσως τα δωρεάν κομμάτια και τα checkmate!',
         englishEcho: 'The 3 questions to read any chess position',
         fen: '4k3/5ppp/8/2b5/4P3/5N2/5PPP/4R1K1 w - - 0 1',
         quizOptions: [
@@ -191,7 +191,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
             englishSub: 'Move fast without looking',
             correct: false,
             feedbackEl:
-              'Αν παίξουμε γρήγορα χωρίς να διαβάσουμε πρώτα τη θέση, μπορεί να αφήσουμε τη Βασίλισσα αφύλακτη ή να μη δούμε ένα Σαχ! Πρώτα κάνουμε τις 3 ερωτήσεις!',
+              'Αν παίξουμε γρήγορα χωρίς να διαβάσουμε πρώτα τη θέση, μπορεί να αφήσουμε τη Βασίλισσα αφύλακτη ή να μη δούμε ένα check! Πρώτα κάνουμε τις 3 ερωτήσεις!',
           },
         ],
       },
@@ -205,7 +205,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     id: 'wk1_cpr_check',
     phase: 1,
     launchWeek: 1,
-    titleEl: 'Σωτηρία από Σαχ (CPR)',
+    titleEl: 'Σωτηρία από check (CPR)',
     subtitleEl: 'Κόψιμο, Κάλυψη ή Φυγή — και οι 2 εξαιρέσεις!',
     englishTitle: 'Escaping Check (CPR)',
     durationMins: 4,
@@ -218,7 +218,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         titleEl: '1. Κόψιμο (Capture)',
         actionCueEl: '👆 Πάτα τον λευκό Πύργο στο a2 (ή τον Βασιλιά) και κόψε τη μαύρη Βασίλισσα!',
         promptEl:
-          'Σαχ στον Βασιλιά σου! Πρώτα ελέγχουμε πάντα αν μπορούμε να ΚΟΨΟΥΜΕ το κομμάτι που κάνει Σαχ. Ποιο κομμάτι σου μπορεί να κόψει τη μαύρη Βασίλισσα στο e2;',
+          'check στον Βασιλιά σου! Πρώτα ελέγχουμε πάντα αν μπορούμε να ΚΟΨΟΥΜΕ το κομμάτι που κάνει check. Ποιο κομμάτι σου μπορεί να κόψει τη μαύρη Βασίλισσα στο e2;',
         whyEl:
           'Γιατί ελέγχουμε πρώτα το Κόψιμο; Γιατί αν απλώς έφευγε ο Βασιλιάς σου, η μαύρη Βασίλισσα θα έμενε ζωντανή στη σκακιέρα! Κόβοντάς την, σώζεις τον Βασιλιά σου ΚΑΙ κερδίζεις 9 πόντους!',
         englishEcho: 'Capture the checking piece',
@@ -227,7 +227,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         successEl: 'Μπράβο! Το Κόψιμο είναι συχνά η καλύτερη άμυνα γιατί κερδίζεις και το εχθρικό κομμάτι!',
         hintEl: 'Κοίτα τη Βασίλισσα στο e2 — είναι εντελώς αφύλακτη!',
         overlays: {
-          highlightSquares: [{ square: 'e2', color: 'red', label: 'Σαχ!' }],
+          highlightSquares: [{ square: 'e2', color: 'red', label: 'check!' }],
         },
       },
       {
@@ -235,7 +235,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: '2. P — Κάλυψη / Παρεμβολή (Protect)',
         promptEl:
-          'Τώρα ο μαύρος Πύργος κάνει Σαχ από μακριά στο e8. Δεν μπορείς να τον κόψεις, αλλά μπορείς να βάλεις μια ασπίδα μπροστά στον Βασιλιά σου! Βάλε τον Αξιωματικό στη μέση.',
+          'Τώρα ο μαύρος Πύργος κάνει check από μακριά στο e8. Δεν μπορείς να τον κόψεις, αλλά μπορείς να βάλεις μια ασπίδα μπροστά στον Βασιλιά σου! Βάλε τον Αξιωματικό στη μέση.',
         englishEcho: 'Block or protect',
         fen: '4r1k1/8/8/8/8/2B5/5PPP/4K3 w - - 0 1',
         expectedUcis: ['c3e5'],
@@ -249,9 +249,9 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'cpr_3_knight_exception',
         type: 'quiz',
-        titleEl: 'Εξαίρεση #1: Σαχ από Ίππο!',
+        titleEl: 'Εξαίρεση #1: check από Ίππο!',
         promptEl:
-          'Ο μαύρος Ίππος στο f3 κάνει Σαχ στον Βασιλιά σου! Μπορείς να βάλεις ένα κομμάτι ανάμεσα στον Ίππο και τον Βασιλιά για να το καλύψεις;',
+          'Ο μαύρος Ίππος στο f3 κάνει check στον Βασιλιά σου! Μπορείς να βάλεις ένα κομμάτι ανάμεσα στον Ίππο και τον Βασιλιά για να το καλύψεις;',
         englishEcho: 'Knight check cannot be blocked',
         fen: '6k1/8/8/8/8/5n2/5PPP/4K3 w - - 0 1',
         overlays: {
@@ -267,7 +267,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
             englishSub: 'Knights jump over blockers',
             correct: true,
             feedbackEl:
-              'Ακριβώς! Ο Ίππος πηδάει πάνω από τα κομμάτια, άρα το Σαχ από Ίππο ΔΕΝ καλύπτεται ποτέ. Και στο Διπλό Σαχ σώζεται ΜΟΝΟ ο Βασιλιάς με Φυγή!',
+              'Ακριβώς! Ο Ίππος πηδάει πάνω από τα κομμάτια, άρα το check από Ίππο ΔΕΝ καλύπτεται ποτέ. Και στο Διπλό check σώζεται ΜΟΝΟ ο Βασιλιάς με Φυγή!',
           },
           {
             id: 'yes_block',
@@ -282,9 +282,9 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'cpr_4_double_check',
         type: 'move',
-        titleEl: 'Εξαίρεση #2: Διπλό Σαχ — Μόνο Φυγή (Run)!',
+        titleEl: 'Εξαίρεση #2: Διπλό check — Μόνο Φυγή (Run)!',
         promptEl:
-          'Προσοχή! Κάνουν Σαχ ΤΑΥΤΟΧΡΟΝΑ και ο Πύργος στο e8 και ο Αξιωματικός στο b4! Σε Διπλό Σαχ δεν μπορείς ούτε να κόψεις ούτε να καλύψεις. Τρέξε με τον Βασιλιά σε ασφαλές τετράγωνο!',
+          'Προσοχή! Κάνουν check ΤΑΥΤΟΧΡΟΝΑ και ο Πύργος στο e8 και ο Αξιωματικός στο b4! Σε Διπλό check δεν μπορείς ούτε να κόψεις ούτε να καλύψεις. Τρέξε με τον Βασιλιά σε ασφαλές τετράγωνο!',
         englishEcho: 'Double check: King must run away',
         fen: '4r1k1/8/8/8/1b6/8/5PPP/4K3 w - - 0 1',
         expectedUcis: ['e1f1', 'e1d1'],
@@ -366,11 +366,11 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         quizOptions: [
           {
             id: 'illegal',
-            labelEl: 'Παράνομο! Ο Βασιλιάς δεν περνάει μέσα από Σαχ',
+            labelEl: 'Παράνομο! Ο Βασιλιάς δεν περνάει μέσα από check',
             englishSub: 'Illegal: cannot castle through check',
             correct: true,
             feedbackEl:
-              'Σωστότατος διαιτητής! Ο Βασιλιάς απαγορεύεται να φύγει από Σαχ, να περάσει πάνω από Σαχ, ή να προσγειωθεί σε Σαχ!',
+              'Σωστότατος διαιτητής! Ο Βασιλιάς απαγορεύεται να φύγει από check, να περάσει πάνω από check, ή να προσγειωθεί σε check!',
           },
           {
             id: 'legal',
@@ -427,8 +427,8 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     id: 'wk2_stalemate',
     phase: 1,
     launchWeek: 2,
-    titleEl: 'Πατ vs Ματ & οι 5 Ισοπαλίες',
-    subtitleEl: 'Το Τεστ των Δύο Ερωτήσεων — και πώς σώζεσαι με Πατ!',
+    titleEl: 'stalemate vs checkmate & οι 5 Ισοπαλίες',
+    subtitleEl: 'Το Τεστ των Δύο Ερωτήσεων — και πώς σώζεσαι με stalemate!',
     englishTitle: 'Stalemate vs Checkmate & 5 Draws',
     durationMins: 5,
     icon: '⚖️',
@@ -437,14 +437,14 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'stale_1_checkmate',
         type: 'quiz',
-        titleEl: 'Τεστ των 2 Ερωτήσεων: Ματ ή Πατ;',
+        titleEl: 'Τεστ των 2 Ερωτήσεων: checkmate ή stalemate;',
         promptEl:
-          'Κάνε τις 2 ερωτήσεις: 1) Είναι ο μαύρος Βασιλιάς στο h8 σε Σαχ τώρα; 2) Έχουν τα Μαύρα καμία νόμιμη κίνηση; Τι είναι αυτή η θέση με τη Βασίλισσα στο g7;',
+          'Κάνε τις 2 ερωτήσεις: 1) Είναι ο μαύρος Βασιλιάς στο h8 σε check τώρα; 2) Έχουν τα Μαύρα καμία νόμιμη κίνηση; Τι είναι αυτή η θέση με τη Βασίλισσα στο g7;',
         englishEcho: 'Two-question test: Checkmate!',
         fen: '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1',
         overlays: {
           highlightSquares: [
-            { square: 'h8', color: 'red', label: 'Σαχ!' },
+            { square: 'h8', color: 'red', label: 'check!' },
             { square: 'g7', color: 'green' },
           ],
         },
@@ -454,14 +454,14 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
             labelEl: 'Ναι + Όχι = ΜΑΤ! (Κέρδισαν τα Λευκά!)',
             englishSub: 'Checkmate',
             correct: true,
-            feedbackEl: 'Ακριβώς! Είναι σε Σαχ (Ναι) και δεν έχει καμία κίνηση (Όχι) = Ρουά Ματ!',
+            feedbackEl: 'Ακριβώς! Είναι σε check (Ναι) και δεν έχει καμία κίνηση (Όχι) = Ρουά checkmate!',
           },
           {
             id: 'pat',
-            labelEl: 'Όχι + Όχι = ΠΑΤ (Ισοπαλία)',
+            labelEl: 'Όχι + Όχι = STALEMATE (draw)',
             englishSub: 'Stalemate',
             correct: false,
-            feedbackEl: 'Κοίτα τη λευκή Βασίλισσα στο g7! Επιτίθεται κατευθείαν στον Βασιλιά στο h8 — άρα ΕΙΝΑΙ σε Σαχ!',
+            feedbackEl: 'Κοίτα τη λευκή Βασίλισσα στο g7! Επιτίθεται κατευθείαν στον Βασιλιά στο h8 — άρα ΕΙΝΑΙ σε check!',
           },
         ],
       },
@@ -470,12 +470,12 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'quiz',
         titleEl: 'Προσοχή! Μόνο ένα τετράγωνο διαφορά!',
         promptEl:
-          'Τώρα η λευκή Βασίλισσα πήγε στο f7 (απόσταση Ίππου από τη γωνία h8!). 1) Είναι σε Σαχ ο Βασιλιάς; 2) Έχει καμία νόμιμη κίνηση; Τι συνέβη;',
+          'Τώρα η λευκή Βασίλισσα πήγε στο f7 (απόσταση Ίππου από τη γωνία h8!). 1) Είναι σε check ο Βασιλιάς; 2) Έχει καμία νόμιμη κίνηση; Τι συνέβη;',
         englishEcho: 'Stalemate in the corner!',
         fen: '7k/5Q2/5K2/8/8/8/8/8 b - - 0 1',
         overlays: {
           highlightSquares: [
-            { square: 'h8', color: 'gold', label: 'Όχι Σαχ' },
+            { square: 'h8', color: 'gold', label: 'Όχι check' },
             { square: 'g8', color: 'red' },
             { square: 'g7', color: 'red' },
             { square: 'h7', color: 'red' },
@@ -484,7 +484,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         quizOptions: [
           {
             id: 'pat_yes',
-            labelEl: 'Όχι Σαχ + Καμία κίνηση = ΠΑΤ! (Αυτόματη Ισοπαλία!)',
+            labelEl: 'Όχι check + Καμία κίνηση = STALEMATE! (Αυτόματτο draw!)',
             englishSub: 'Stalemate: automatic draw',
             correct: true,
             feedbackEl:
@@ -492,25 +492,25 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
           },
           {
             id: 'mat_no',
-            labelEl: 'Ματ!',
+            labelEl: 'checkmate!',
             englishSub: 'Checkmate',
             correct: false,
-            feedbackEl: 'Ο μαύρος Βασιλιάς στο h8 ΔΕΝ απειλείται τώρα — αλλά όλα τα διπλανά τετράγωνα καίνε! Αυτό είναι Πατ (Ισοπαλία)!',
+            feedbackEl: 'Ο μαύρος Βασιλιάς στο h8 ΔΕΝ απειλείται τώρα — αλλά όλα τα διπλανά τετράγωνα καίνε! Αυτό είναι stalemate (draw)!',
           },
         ],
       },
       {
         id: 'stale_3_magic_trick',
         type: 'move',
-        titleEl: 'Το Μαγικό Κόλπο του Πατ!',
+        titleEl: 'Το Μαγικό Κόλπο του stalemate!',
         promptEl:
-          'Όταν χάνεις, το Πατ γίνεται μαγικό όπλο! Τα Μαύρα έχουν Βασίλισσα, αλλά μπορείς να θυσιάσεις τον Πύργο σου με Σαχ στο g8 ώστε όταν σε κόψει (Kxg8) να μείνεις χωρίς καμία κίνηση — ΠΑΤ! Παίξε Rg8+!',
+          'Όταν χάνεις, το stalemate γίνεται μαγικό όπλο! Τα Μαύρα έχουν Βασίλισσα, αλλά μπορείς να θυσιάσεις τον Πύργο σου με check στο g8 ώστε όταν σε κόψει (Kxg8) να μείνεις χωρίς καμία κίνηση — STALEMATE! Παίξε Rg8+!',
         englishEcho: 'Seek stalemate on purpose!',
         fen: '7k/7p/8/6R1/8/8/5q2/7K w - - 0 1',
         expectedUcis: ['g5g8'],
         successEl:
-          'Μαγικό! Μετά το αναγκαστικό Kxg8 δεν έχεις καμία νόμιμη κίνηση και δεν είσαι σε Σαχ — έσωσες την παρτίδα με Πατ!',
-        hintEl: 'Δώσε Σαχ στον Βασιλιά θυσιάζοντας τον Πύργο από το g5 στο g8!',
+          'Μαγικό! Μετά το αναγκαστικό Kxg8 δεν έχεις καμία νόμιμη κίνηση και δεν είσαι σε check — έσωσες την παρτίδα με stalemate!',
+        hintEl: 'Δώσε check στον Βασιλιά θυσιάζοντας τον Πύργο από το g5 στο g8!',
         overlays: {
           arrows: [{ from: 'g5', to: 'g8', color: 'gold' }],
         },
@@ -518,9 +518,9 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'stale_4_five_draws',
         type: 'demo',
-        titleEl: 'Οι 5 Τρόποι Ισοπαλίας (FIDE)',
+        titleEl: 'Οι 5 Τρόποι για draw (FIDE)',
         promptEl:
-          'Θυμήσου τους 5 τρόπους Ισοπαλίας: 1) Πατ, 2) Νεκρή θέση (π.χ. Βασιλιάς εναντίον Βασιλιά, ή +1 Αξιωματικό/Ίππο — προσοχή: με 2 Ίππους στη FIDE συνεχίζεται!), 3) Τριπλή επανάληψη θέσης, 4) Κανόνας 50 κινήσεων, 5) Συμφωνία.',
+          'Θυμήσου τους 5 τρόπους για draw: 1) stalemate, 2) Νεκρή θέση (π.χ. Βασιλιάς εναντίον Βασιλιά, ή +1 Αξιωματικό/Ίππο — προσοχή: με 2 Ίππους στη FIDE συνεχίζεται!), 3) Τριπλή επανάληψη θέσης, 4) Κανόνας 50 κινήσεων, 5) Συμφωνία.',
         englishEcho: 'The 5 official draw rules',
         fen: '4k3/8/8/8/8/8/8/4KB2 w - - 0 1',
         overlays: {
@@ -536,7 +536,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     id: 'wk2_ladder_mate',
     phase: 2,
     launchWeek: 2,
-    titleEl: 'Ματ της Σκάλας (2 Πύργοι)',
+    titleEl: 'checkmate της Σκάλας (2 Πύργοι)',
     subtitleEl: 'Ένας Πύργος φράχτης, ο άλλος ανεβαίνει σκαλί-σκαλί!',
     englishTitle: 'Two-Rook Ladder Mate',
     durationMins: 5,
@@ -548,7 +548,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Ανεβαίνουμε τη Σκάλα!',
         promptEl:
-          'Ο Πύργος στο b5 κρατάει φράχτη όλη την 5η γραμμή! Σπρώξε τον μαύρο Βασιλιά πιο ψηλά δίνοντας Σαχ στην 6η γραμμή με τον Πύργο από το a4 στο a6!',
+          'Ο Πύργος στο b5 κρατάει φράχτη όλη την 5η γραμμή! Σπρώξε τον μαύρο Βασιλιά πιο ψηλά δίνοντας check στην 6η γραμμή με τον Πύργο από το a4 στο a6!',
         englishEcho: 'Two-Rook Ladder Mate',
         fen: '8/8/4k3/1R6/R7/8/8/4K3 w - - 0 1',
         expectedUcis: ['a4a6'],
@@ -562,9 +562,9 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'ladder_2_live',
         type: 'live_drill',
-        titleEl: 'Τελείωσε το Ματ της Σκάλας!',
+        titleEl: 'Τελείωσε το checkmate της Σκάλας!',
         promptEl:
-          'Σειρά σου! Ανέβα σκαλί-σκαλί μέχρι την 8η γραμμή για να κάνεις Ματ. Αν ο μαύρος Βασιλιάς πλησιάσει έναν Πύργο, στείλε τον Πύργο ήρεμα στην άλλη άκρη της σκακιέρας!',
+          'Σειρά σου! Ανέβα σκαλί-σκαλί μέχρι την 8η γραμμή για να κάνεις checkmate. Αν ο μαύρος Βασιλιάς πλησιάσει έναν Πύργο, στείλε τον Πύργο ήρεμα στην άλλη άκρη της σκακιέρας!',
         englishEcho: 'Complete the Ladder Mate!',
         fen: '8/3k4/R7/1R6/8/8/8/4K3 w - - 0 1',
         drillGoal: 'checkmate',
@@ -607,7 +607,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Υποπροαγωγή #1: Βασιλικό Πιρούνι με Ίππο!',
         promptEl:
-          'Έκπληξη! Αν το πιόνι στο e7 γίνει Βασίλισσα, χάνεις. Αλλά αν κάνεις ΥΠΟΠΡΟΑΓΩΓΗ σε Ίππο στο e8, κάνεις ταυτόχρονα Σαχ στον Βασιλιά στο g7 ΚΑΙ πιρούνι στη Βασίλισσα στο c7!',
+          'Έκπληξη! Αν το πιόνι στο e7 γίνει Βασίλισσα, χάνεις. Αλλά αν κάνεις ΥΠΟΠΡΟΑΓΩΓΗ σε Ίππο στο e8, κάνεις ταυτόχρονα check στον Βασιλιά στο g7 ΚΑΙ πιρούνι στη Βασίλισσα στο c7!',
         englishEcho: 'Underpromotion to a Knight fork!',
         fen: '8/2q1P1k1/8/8/8/8/8/4K3 w - - 0 1',
         expectedUcis: ['e7e8n'],
@@ -623,16 +623,16 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'promo_3_rook_avoid_stalemate',
         type: 'move',
-        titleEl: 'Υποπροαγωγή #2: Πύργος για να αποφύγεις το Πατ!',
+        titleEl: 'Υποπροαγωγή #2: Πύργος για να αποφύγεις το stalemate!',
         promptEl:
           'Πρόσεξε παγίδα! Αν βγάλεις Βασίλισσα στο c8, ο μαύρος Βασιλιάς στο a7 θα πάθει ΠΑΤ! Διάλεξε Υποπροαγωγή σε Πύργο (c8=R) ώστε να κερδίσεις καθαρά!',
         englishEcho: 'Underpromote to Rook to avoid stalemate',
         fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1',
         expectedUcis: ['c7c8r'],
-        successEl: 'Εξαιρετική προσοχή! Με Πύργο στο c8 ο μαύρος Βασιλιάς έχει κίνηση (Ka6) και δεν γίνεται Πατ!',
+        successEl: 'Εξαιρετική προσοχή! Με Πύργο στο c8 ο μαύρος Βασιλιάς έχει κίνηση (Ka6) και δεν γίνεται stalemate!',
         hintEl: 'Πήγαινε στο c8 και διάλεξε Πύργο αντί για Βασίλισσα!',
         overlays: {
-          highlightSquares: [{ square: 'a7', color: 'gold', label: 'Προσοχή Πατ!' }],
+          highlightSquares: [{ square: 'a7', color: 'gold', label: 'Προσοχή stalemate!' }],
         },
       },
     ],
@@ -653,11 +653,11 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Βήμα 1: Μίκρυνε το Κουτί (Κίνηση Ίππου)',
         promptEl:
-          'Βάλε τη Βασίλισσα σε απόσταση Ίππου (σχήμα Γ) από τον μαύρο Βασιλιά στο d5, ΧΩΡΙΣ Σαχ, για να μικρύνεις το κουτί του! Πήγαινε τη Βασίλισσα στο c3 ή στο b4.',
+          'Βάλε τη Βασίλισσα σε απόσταση Ίππου (σχήμα Γ) από τον μαύρο Βασιλιά στο d5, ΧΩΡΙΣ check, για να μικρύνεις το κουτί του! Πήγαινε τη Βασίλισσα στο c3 ή στο b4.',
         englishEcho: 'Shrink the box at Knight distance',
         fen: '8/8/8/3k4/8/8/1Q6/4K3 w - - 0 1',
         expectedUcis: ['b2c3', 'b2b4', 'b2f6'],
-        successEl: 'Μπράβο! Μίκρυνες το κουτί του Βασιλιά χωρίς ούτε ένα Σαχ!',
+        successEl: 'Μπράβο! Μίκρυνες το κουτί του Βασιλιά χωρίς ούτε ένα check!',
         hintEl: 'Δοκίμασε τη Βασίλισσα στο c3 (ένα Γ μακριά από το d5)!',
         overlays: { showKqBox: true },
       },
@@ -666,7 +666,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Βήμα 2: Ο Κανόνας ΣΤΟΠ!',
         promptEl:
-          'ΣΤΟΠ Η ΒΑΣΙΛΙΣΣΑ! Ο μαύρος Βασιλιάς ακούμπησε την 8η γραμμή! Μην ξανακουνήσεις τη Βασίλισσα για να μην κάνεις Πατ στη γωνία — φέρε τώρα τον δικό σου Βασιλιά πιο κοντά!',
+          'ΣΤΟΠ Η ΒΑΣΙΛΙΣΣΑ! Ο μαύρος Βασιλιάς ακούμπησε την 8η γραμμή! Μην ξανακουνήσεις τη Βασίλισσα για να μην κάνεις stalemate στη γωνία — φέρε τώρα τον δικό σου Βασιλιά πιο κοντά!',
         englishEcho: 'Stop Rule: freeze the Queen, bring your King!',
         audioKey: 'stop_queen',
         fen: '3k4/5Q2/8/8/4K3/8/8/8 w - - 0 1',
@@ -680,9 +680,9 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'kq_3_live_mate',
         type: 'live_drill',
-        titleEl: 'Τελείωσε το Ματ (Χωρίς Πατ!)',
+        titleEl: 'Τελείωσε το checkmate (Χωρίς stalemate!)',
         promptEl:
-          'Ο Βασιλιάς σου είναι ήδη κοντά! Τελείωσε το «Φιλί του Ματ» προστατεύοντας τη Βασίλισσα με τον Βασιλιά σου — πρόσεχε να μην κάνεις Πατ!',
+          'Ο Βασιλιάς σου είναι ήδη κοντά! Τελείωσε το «Φιλί του checkmate» προστατεύοντας τη Βασίλισσα με τον Βασιλιά σου — πρόσεχε να μην κάνεις stalemate!',
         englishEcho: 'Deliver the Kiss of Death checkmate!',
         fen: '4k3/6Q1/4K3/8/8/8/8/8 w - - 0 1',
         drillGoal: 'avoid_stalemate_mate',
@@ -860,7 +860,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     id: 'wk4_cdc_napoleon',
     phase: 4,
     launchWeek: 4,
-    titleEl: 'Οι 3 Χρυσοί Κανόνες & Ματ Ναπολέοντα',
+    titleEl: 'Οι 3 Χρυσοί Κανόνες & checkmate Ναπολέοντα',
     subtitleEl: 'C-D-C (Κέντρο, Ανάπτυξη, Ροκέ) + Σπάσε την παγίδα των 4 κινήσεων!',
     englishTitle: "C-D-C Principles & Refuting Scholar's Mate",
     durationMins: 6,
@@ -870,9 +870,9 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'nap_1_qh5',
         type: 'move',
-        titleEl: 'Ματ του Ναπολέοντα — Βήμα 1 (2. Qh5)',
+        titleEl: 'checkmate του Ναπολέοντα — Βήμα 1 (2. Qh5)',
         promptEl:
-          'Παίζεις Μαύρα! Ο αντίπαλος έβγαλε νωρίς τη Βασίλισσα στο h5 και απειλεί το πιόνι σου στο e5. ΜΗΝ πανικοβληθείς με g6 (θα σου κόψει στο e5 με Σαχ και θα χάσεις τον Πύργο στο h8!). Ανάπτυξε τον Ίππο στο c6 για να φυλάξεις το e5!',
+          'Παίζεις Μαύρα! Ο αντίπαλος έβγαλε νωρίς τη Βασίλισσα στο h5 και απειλεί το πιόνι σου στο e5. ΜΗΝ πανικοβληθείς με g6 (θα σου κόψει στο e5 με check και θα χάσεις τον Πύργο στο h8!). Ανάπτυξε τον Ίππο στο c6 για να φυλάξεις το e5!',
         englishEcho: 'Defend e5 with Knight to c6!',
         fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2',
         orientation: 'black',
@@ -891,12 +891,12 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Βήμα 2: Κλείσε τη Διαγώνιο (3... g6!)',
         promptEl:
-          'Τώρα έπαιξε 3. Bc4 και απειλεί Ματ στο f7! Αφού το e5 φυλάγεται από τον Ίππο σου στο c6, ΤΩΡΑ είναι η σωστή στιγμή να παίξεις g6 και να διώξεις τη Βασίλισσα!',
+          'Τώρα έπαιξε 3. Bc4 και απειλεί checkmate στο f7! Αφού το e5 φυλάγεται από τον Ίππο σου στο c6, ΤΩΡΑ είναι η σωστή στιγμή να παίξεις g6 και να διώξεις τη Βασίλισσα!',
         englishEcho: 'Push g6 to chase the Queen!',
         fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3',
         orientation: 'black',
         expectedUcis: ['g7g6'],
-        successEl: 'Τέλειο! Έκλεισες τη γραμμή του Ματ και έδιωξες τη Βασίλισσα με κέρδος χρόνου!',
+        successEl: 'Τέλειο! Έκλεισες τη γραμμή του checkmate και έδιωξες τη Βασίλισσα με κέρδος χρόνου!',
         hintEl: 'Σπρώξε το πιόνι από το g7 στο g6!',
         overlays: {
           arrows: [
@@ -911,7 +911,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Βήμα 3: Κλείσε τη Στήλη f (4... Nf6!)',
         promptEl:
-          'Η λευκή Βασίλισσα υποχώρησε στο f3 και ξαναπειλεί Ματ στο f7! Κλείσε τη στήλη f αναπτύσσοντας τον άλλον Ίππο στο f6!',
+          'Η λευκή Βασίλισσα υποχώρησε στο f3 και ξαναπειλεί checkmate στο f7! Κλείσε τη στήλη f αναπτύσσοντας τον άλλον Ίππο στο f6!',
         englishEcho: 'Develop Knight to f6!',
         fen: 'r1bqkbnr/pppp1p1p/2n3p1/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 4',
         orientation: 'black',
@@ -933,7 +933,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
   {
     id: 'p5_back_rank_luft',
     phase: 5,
-    titleEl: 'Ματ του Διαδρόμου & Παράθυρο',
+    titleEl: 'checkmate του Διαδρόμου & Παράθυρο',
     subtitleEl: 'Άνοιξε έγκαιρα παράθυρο (h3) — ποτέ το επικίνδυνο f3!',
     englishTitle: 'Back-Rank Mate & Making Luft',
     durationMins: 4,
@@ -943,14 +943,14 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         id: 'br_1_attack',
         type: 'move',
-        titleEl: 'Επίθεση: Ματ του Διαδρόμου!',
+        titleEl: 'Επίθεση: checkmate του Διαδρόμου!',
         promptEl:
-          'Ο μαύρος Βασιλιάς στο g8 είναι κλειδωμένος πίσω από τα 3 πιόνια του! Δώσε Ματ του Διαδρόμου με τον Πύργο σου στην 8η γραμμή!',
+          'Ο μαύρος Βασιλιάς στο g8 είναι κλειδωμένος πίσω από τα 3 πιόνια του! Δώσε checkmate του Διαδρόμου με τον Πύργο σου στην 8η γραμμή!',
         englishEcho: 'Back-rank checkmate',
         fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
         expectedUcis: ['d1d8'],
         allowAnyCheckmate: true,
-        successEl: 'Ρουά Ματ! Τα ίδια του τα πιόνια έκλεισαν τον δρόμο διαφυγής!',
+        successEl: 'Ρουά checkmate! Τα ίδια του τα πιόνια έκλεισαν τον δρόμο διαφυγής!',
         hintEl: 'Ανέβασε τον Πύργο από το d1 μέχρι το d8!',
         overlays: {
           arrows: [{ from: 'd1', to: 'd8', color: 'green' }],
@@ -961,7 +961,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Άμυνα: Άνοιξε Παράθυρο (Luft)!',
         promptEl:
-          'Τώρα κινδυνεύει ο ΔΙΚΟΣ σου Βασιλιάς από Ματ του Διαδρόμου! Άνοιξε ένα ασφαλές παράθυρο διαφυγής (προσοχή: ΟΧΙ το f3 που ανοίγει τη διαγώνιο!). Ποιο πιόνι σπρώχνεις;',
+          'Τώρα κινδυνεύει ο ΔΙΚΟΣ σου Βασιλιάς από checkmate του Διαδρόμου! Άνοιξε ένα ασφαλές παράθυρο διαφυγής (προσοχή: ΟΧΙ το f3 που ανοίγει τη διαγώνιο!). Ποιο πιόνι σπρώχνεις;',
         englishEcho: 'Open an escape window with h3',
         fen: '3r2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1',
         expectedUcis: ['h2h3', 'g2g3'],
@@ -1052,23 +1052,23 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         englishEcho: 'Rook-pawn theoretical draw',
         fen: '7k/8/6K1/7P/8/8/8/8 w - - 0 1',
         overlays: {
-          highlightSquares: [{ square: 'h8', color: 'blue', label: 'Φρούριο Πατ' }],
+          highlightSquares: [{ square: 'h8', color: 'blue', label: 'Φρούριο stalemate' }],
         },
         quizOptions: [
           {
             id: 'draw_corner',
-            labelEl: 'Όχι, είναι Ισοπαλία! Η άκρη δεν αφήνει χώρο — γίνεται Πατ!',
+            labelEl: 'Όχι, είναι draw! Η άκρη δεν αφήνει χώρο — γίνεται stalemate!',
             englishSub: 'Theoretical draw because of stalemate',
             correct: true,
             feedbackEl:
-              'Ακριβώς! Με πιόνι στη στήλη a ή h, αν ο αμυνόμενος Βασιλιάς φτάσει στη γωνία (a8/h8), η θέση είναι πάντα Ισοπαλία!',
+              'Ακριβώς! Με πιόνι στη στήλη a ή h, αν ο αμυνόμενος Βασιλιάς φτάσει στη γωνία (a8/h8), η θέση είναι πάντα draw!',
           },
           {
             id: 'white_wins',
             labelEl: 'Ναι, το πιόνι προάγεται εύκολα',
             englishSub: 'White wins',
             correct: false,
-            feedbackEl: 'Επειδή δεν υπάρχει στήλη i δεξιά του h8, ο μαύρος Βασιλιάς απλώς κρύβεται στη γωνία και ό,τι κι αν κάνουν τα Λευκά γίνεται Πατ!',
+            feedbackEl: 'Επειδή δεν υπάρχει στήλη i δεξιά του h8, ο μαύρος Βασιλιάς απλώς κρύβεται στη γωνία και ό,τι κι αν κάνουν τα Λευκά γίνεται stalemate!',
           },
         ],
       },
