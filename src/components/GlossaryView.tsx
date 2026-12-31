@@ -8,7 +8,7 @@ const CATEGORY_TABS: Array<{ id: ChessTerm['category'] | 'all'; labelEl: string 
   { id: 'piece', labelEl: 'Κομμάτια' },
   { id: 'special_move', labelEl: 'Ειδικές Κινήσεις' },
   { id: 'tactic', labelEl: 'Τακτικές' },
-  { id: 'state', labelEl: 'Σαχ / Ματ / Πατ' },
+  { id: 'state', labelEl: 'Check / Checkmate / Stalemate' },
   { id: 'endgame', labelEl: 'Φινάλε' },
   { id: 'geometry', labelEl: 'Σκακιέρα' },
   { id: 'etiquette', labelEl: 'Ήθος' },
