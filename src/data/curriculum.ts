@@ -427,7 +427,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     id: 'wk2_stalemate',
     phase: 1,
     launchWeek: 2,
-    titleEl: 'stalemate vs checkmate & οι 5 Ισοπαλίες',
+    titleEl: 'stalemate vs checkmate & τα 5 draws',
     subtitleEl: 'Το Τεστ των Δύο Ερωτήσεων — και πώς σώζεσαι με stalemate!',
     englishTitle: 'Stalemate vs Checkmate & 5 Draws',
     durationMins: 5,
@@ -451,10 +451,10 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         quizOptions: [
           {
             id: 'mat',
-            labelEl: 'Ναι + Όχι = ΜΑΤ! (Κέρδισαν τα Λευκά!)',
+            labelEl: 'Ναι + Όχι = CHECKMATE! (Κέρδισαν τα Λευκά!)',
             englishSub: 'Checkmate',
             correct: true,
-            feedbackEl: 'Ακριβώς! Είναι σε check (Ναι) και δεν έχει καμία κίνηση (Όχι) = Ρουά checkmate!',
+            feedbackEl: 'Ακριβώς! Είναι σε check (Ναι) και δεν έχει καμία κίνηση (Όχι) = Checkmate!',
           },
           {
             id: 'pat',
@@ -625,7 +625,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'move',
         titleEl: 'Υποπροαγωγή #2: Πύργος για να αποφύγεις το stalemate!',
         promptEl:
-          'Πρόσεξε παγίδα! Αν βγάλεις Βασίλισσα στο c8, ο μαύρος Βασιλιάς στο a7 θα πάθει ΠΑΤ! Διάλεξε Υποπροαγωγή σε Πύργο (c8=R) ώστε να κερδίσεις καθαρά!',
+          'Πρόσεξε παγίδα! Αν βγάλεις Βασίλισσα στο c8, ο μαύρος Βασιλιάς στο a7 θα πάθει STALEMATE! Διάλεξε Υποπροαγωγή σε Πύργο (c8=R) ώστε να κερδίσεις καθαρά!',
         englishEcho: 'Underpromote to Rook to avoid stalemate',
         fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1',
         expectedUcis: ['c7c8r'],
@@ -682,7 +682,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         type: 'live_drill',
         titleEl: 'Τελείωσε το checkmate (Χωρίς stalemate!)',
         promptEl:
-          'Ο Βασιλιάς σου είναι ήδη κοντά! Τελείωσε το «Φιλί του checkmate» προστατεύοντας τη Βασίλισσα με τον Βασιλιά σου — πρόσεχε να μην κάνεις stalemate!',
+          'Ο Βασιλιάς σου είναι ήδη κοντά! Δώσε το τελειωτικό checkmate προστατεύοντας τη Βασίλισσα με τον Βασιλιά σου — πρόσεχε να μην κάνεις stalemate!',
         englishEcho: 'Deliver the Kiss of Death checkmate!',
         fen: '4k3/6Q1/4K3/8/8/8/8/8 w - - 0 1',
         drillGoal: 'avoid_stalemate_mate',
@@ -950,7 +950,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
         expectedUcis: ['d1d8'],
         allowAnyCheckmate: true,
-        successEl: 'Ρουά checkmate! Τα ίδια του τα πιόνια έκλεισαν τον δρόμο διαφυγής!',
+        successEl: 'Checkmate! Τα ίδια του τα πιόνια έκλεισαν τον δρόμο διαφυγής!',
         hintEl: 'Ανέβασε τον Πύργο από το d1 μέχρι το d8!',
         overlays: {
           arrows: [{ from: 'd1', to: 'd8', color: 'green' }],
