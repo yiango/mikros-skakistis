@@ -421,10 +421,11 @@ export const PARENT_VOICE_PROMPTS: Array<{
 }> = [
   { audioKey: 'praise_great', labelEl: 'Έπαινος για σωστή κίνηση', sampleEl: 'Μπράβο αγόρι μου! Πολύ έξυπνη κίνηση!' },
   { audioKey: 'praise_fork', labelEl: 'Έπαινος για Πιρούνι', sampleEl: 'Τέλειο πιρούνι! Έπιασες δύο στόχους μαζί!' },
-  { audioKey: 'praise_mate', labelEl: 'Έπαινος για Ματ', sampleEl: 'Ρουά Ματ! Καταπληκτικό τελείωμα!' },
+  { audioKey: 'praise_mate', labelEl: 'Έπαινος για Ματ', sampleEl: 'Checkmate! Καταπληκτικό τελείωμα!' },
   { audioKey: 'blunder_check', labelEl: 'Υπενθύμιση Ελέγχου', sampleEl: 'Κάτσε στα χέρια σου! Τι μπορώ να κόψω, και τι μπορεί να με κόψει;' },
   { audioKey: 'try_again', labelEl: 'Ήρεμη ενθάρρυνση', sampleEl: 'Κοντά έπεσες! Πάρε μια ανάσα και κοίτα ξανά τη σκακιέρα.' },
   { audioKey: 'loss_empathy', labelEl: 'Μετά από ήττα', sampleEl: 'Καλή παρτίδα! Και οι Παγκόσμιοι Πρωταθλητές χάνουν. Είμαι περήφανος για την προσπάθειά σου!' },
   { audioKey: 'castling_mantra', labelEl: 'Σύνθημα Ροκέ', sampleEl: 'Βασιλιάς δύο βήματα, Πύργος πηδάει από πάνω!' },
   { audioKey: 'stop_queen', labelEl: 'Κανόνας Στοπ (Βασίλισσα)', sampleEl: 'Στοπ η Βασίλισσα! Τώρα φέρε τον Βασιλιά σου να βοηθήσει!' },
 ];
+
