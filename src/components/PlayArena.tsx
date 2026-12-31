@@ -214,7 +214,9 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
     // Evaluate C-D-C principles & Secret Mission
     const moveNum = Math.ceil(nextUcis.length / 2);
     const cdc = evaluateOpeningCdc(res.fen, orientation, from, to, moveNum);
-    if (mission.id === 'castle10' && cdc.hasCastled && moveNum <= 10 && !missionDone) {
+    if (res.isCheck && !res.isCheckmate) {
+      speak(STATIC_COACH_LINES.arenaCheck, { style: 'warm_coach' });
+    } else if (mission.id === 'castle10' && cdc.hasCastled && moveNum <= 10 && !missionDone) {
       setMissionDone(true);
       speak(STATIC_COACH_LINES.arenaMissionCastle, {
         style: 'excited_praise',
@@ -276,7 +278,9 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
         return;
       }
 
-      if (thinkingOutLoud) {
+      if (bRes.isCheck && !bRes.isCheckmate) {
+        speak(STATIC_COACH_LINES.arenaCheck, { style: 'warm_coach' });
+      } else if (thinkingOutLoud) {
         speak(botChoice.thoughtOutLoudEl);
       }
     }, 520);
