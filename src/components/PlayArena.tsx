@@ -348,7 +348,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({ onOpenDetective }) => {
               ? '🏆 Νίκησες! Μπράβο πρωταθλητή!'
               : outcome === 'loss'
                 ? '💙 Καλή προσπάθεια! Πάρε μια ανάσα!'
-                : '🤝 Ωραία ισοπαλία!'
+                : '🤝 Ωραίο draw!'
             : botThinking
               ? '🤔 Ο αντίπαλος σκέφτεται την κίνησή του...'
               : mode !== 'pass_and_play' && profile.blunderCheckGate && !blunderCheckPassed
